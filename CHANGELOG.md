@@ -32,6 +32,13 @@ Section Order:
 
 - [FIX] The task tests in `TestMissingKillmailsTasks` no longer fail during the daily ESI downtime (11:00 to 11:15 UTC): they turn off the downtime check with `DISABLE_DAILY_DOWNTIME_CHECK`.
 
+### Changed
+
+- CI: checks run only on pull requests and pushes to `master`; the separate PyPI build test workflow is removed, `release.yml` builds the package on release
+- CI: Python tests run on 3.12 to 3.14 (3.10 and 3.11 dropped) and also against MySQL 9.7
+- Requires Python 3.12 or newer
+- Requires Alliance Auth 5.2 or newer (was 5.0), like the other apps
+
 ## [5.0.0] - 2026-11-24
 
 > [!IMPORTANT]
