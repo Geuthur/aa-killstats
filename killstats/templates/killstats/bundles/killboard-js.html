@@ -1,10 +1,10 @@
 {% comment %}
 <script src="/static/killstats/js/killboard.js"></script>
 {% endcomment %}
-{% load sri %}
+{% load sri static %}
 {% load i18n %}
 
-{% sri_static 'killstats/js/common-scripts.js' %}
+<script src="{% static 'killstats/js/common-scripts.js' %}" {% sri_attrs 'killstats/js/common-scripts.js' %}></script>
 
 <script type="application/javascript">
     let killstatssettings = {
@@ -26,4 +26,4 @@ window.translations = {
 };
 </script>
 
-{% sri_static 'killstats/js/killstats.js' %}
+<script src="{% static 'killstats/js/killstats.js' %}" {% sri_attrs 'killstats/js/killstats.js' %}></script>
