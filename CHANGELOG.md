@@ -28,10 +28,24 @@ Section Order:
 
 <!-- Your changes go here -->
 
-- [FIX] Alliance Auth 6 pre-release: Bundle templates load CSS and JS with `{% static %}` and `{% sri_attrs %}` instead of `{% sri_static %}`, which django-sri 1.0 (required by Alliance Auth 6.0.0a2) no longer provides
+### Added
+
 - [ADD] Optional extra `tests-allianceauth-development` (test packages plus the Alliance Auth 6 pre-release) and separate test settings in `testauth/settings/development/` for the tox environment `allianceauth-development` and `make tox-tests-development`; a non-blocking CI job "AA Development" runs it on Python 3.13 and 3.14
+
+### Fixed
+
+- [FIX] Alliance Auth 6 pre-release: Bundle templates load CSS and JS with `{% static %}` and `{% sri_attrs %}` instead of `{% sri_static %}`, which django-sri 1.0 (required by Alliance Auth 6.0.0a2) no longer provides
 - [FIX] Compatibility with Alliance Auth 6 (pre-release): the `eveonline` migration dependencies of `0001_initial`, `0001_init_v2` and `0002_rename_killstatsaudit_corporationsaudit_and_more` now point to `0019_v5squash` (Alliance Auth 6 removed the older `eveonline` migrations, `0019_v5squash` exists in Alliance Auth 5 as well). Works with Alliance Auth 5 and 6.
 - [FIX] Tests against the Alliance Auth 6 pre-release: `testauth/settings/development/local.py` also gives each test run its own random cache `KEY_PREFIX`, as `testauth/settings/local.py` does.
+- [FIX] The task tests in `TestMissingKillmailsTasks` no longer fail during the daily ESI downtime (11:00 to 11:15 UTC): they turn off the downtime check with `DISABLE_DAILY_DOWNTIME_CHECK`.
+
+### Changed
+
+- CI: checks run only on pull requests and pushes to `master`; the separate PyPI build test workflow is removed, `release.yml` builds the package on release
+- CI: Python tests run on 3.12 to 3.14 (3.10 and 3.11 dropped) and also against MySQL 9.7
+- Requires Python 3.12 or newer
+- pre-commit targets Python 3.12 (pyupgrade, black, blacken-docs, pylint), `tox.ini` no longer lists Python 3.11
+- Requires Alliance Auth 5.2 or newer (was 5.0), like the other apps
 - [CHANGE] Tests: the Alliance Auth 6 pre-release in the optional extra `tests-allianceauth-development` is raised to `>=6.0.0a2`
 
 ## [5.0.0] - 2026-11-24
