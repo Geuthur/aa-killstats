@@ -28,6 +28,10 @@ Section Order:
 
 <!-- Your changes go here -->
 
+### Added
+
+- Tests: `test_client_loads_with_debug_disabled` checks that the ESI client loads every operation the app needs with `DEBUG=False`
+
 ### Fixed
 
 - [FIX] The task tests in `TestMissingKillmailsTasks` no longer fail during the daily ESI downtime (11:00 to 11:15 UTC): they turn off the downtime check with `DISABLE_DAILY_DOWNTIME_CHECK`.
