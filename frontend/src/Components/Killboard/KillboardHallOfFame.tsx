@@ -2,12 +2,13 @@
 import { useState } from 'react';
 
 // Third Party
-import { FetchingLoader, formatCompactNumber, renderTooltip, zKillboardLink } from 'aa-geuthur-react';
+import { FetchingLoader, formatCompactNumber, renderTooltip } from 'aa-geuthur-react';
 import { Flame, ShieldAlert, Skull, Trophy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 // AA Killstats
 import type { HallEntrySchema, HallResponse } from '@/Api/schema';
+import { zKillboardLink } from '@/Utils/killboard';
 
 // Styles
 import styles from '@/Components/Killboard/KillboardHallOfFame.module.css';
