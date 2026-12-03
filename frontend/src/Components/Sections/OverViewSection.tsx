@@ -3,7 +3,7 @@ import { useState } from "react";
 
 // Third Party
 import { useQuery } from "@tanstack/react-query";
-import { FetchingLoader, renderLink } from "aa-geuthur-react";
+import { FetchingLoader } from "aa-geuthur-react";
 import { Search, Shield } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -14,6 +14,7 @@ import {
     overviewQueryKeys,
 } from "@/Api/calls/overview";
 import { ProjectName } from "@/constants";
+import { renderLink } from "@/Utils/killboard";
 
 // Styles
 import styles from "@/Components/Sections/OverViewSection.module.css";

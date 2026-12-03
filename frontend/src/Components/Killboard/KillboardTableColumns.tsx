@@ -1,9 +1,10 @@
 // Third Party
-import { formatCompactNumber, formatRelativeTime, getSecColor, renderCharacterPortrait, renderLink, renderShipImage, renderTooltip } from 'aa-geuthur-react';
+import { formatCompactNumber, formatRelativeTime, getSecColor, renderTooltip } from 'aa-geuthur-react';
 import type { BaseColumnDef } from 'aa-geuthur-react';
 
 // AA Killstats
 import type { KillmailItemSchema } from '@/Api/schema';
+import { renderCharacterPortrait, renderLink, renderShipImage } from '@/Utils/killboard';
 
 // Styles
 import styles from '@/Components/Killboard/KillboardTableColumns.module.css';
