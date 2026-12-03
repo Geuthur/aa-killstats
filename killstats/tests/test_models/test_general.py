@@ -2,8 +2,6 @@
 
 # Standard Library
 import datetime
-import re
-from pathlib import Path
 from unittest.mock import patch
 
 # Django
@@ -47,26 +45,6 @@ class TestGeneralModel(AuthTestCase):
         self.assertFalse(General.objects.has_management_access(basic_user))
         self.assertFalse(General.objects.has_management_access(None))
         self.assertTrue(General.objects.has_management_access(admin_user))
-
-    def test_permission_strings_in_code_should_match_general_permissions(self):
-        # Test Data
-        defined = {f"killstats.{codename}" for codename, _ in General._meta.permissions}
-        package = Path(__file__).resolve().parents[2]
-        pattern = re.compile(
-            r"(?:has_perm|permission_required)\(\s*\[?\s*[\"']([\w.]+)[\"']"
-        )
-        used = set()
-
-        # Test Action
-        for path in package.rglob("*.py"):
-            relative = path.relative_to(package).parts
-            if "tests" in relative or "migrations" in relative:
-                continue
-            used.update(pattern.findall(path.read_text(encoding="utf-8")))
-
-        # Expected Result
-        self.assertTrue(used)
-        self.assertEqual(used - defined, set())
 
 
 class TestEveEntityModel(AuthTestCase):

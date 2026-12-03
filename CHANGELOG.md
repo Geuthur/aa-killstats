@@ -39,6 +39,7 @@ Section Order:
 - Requires Python 3.12 or newer
 - pre-commit targets Python 3.12 (pyupgrade, black, blacken-docs, pylint), `tox.ini` no longer lists Python 3.11
 - Requires Alliance Auth 5.2 or newer (was 5.0), like the other apps
+- Tests: the permission check also covers templates (`perms.killstats.*`) and lives in `tests/test_permissions.py`
 
 ## [5.0.0] - 2026-11-24
 
