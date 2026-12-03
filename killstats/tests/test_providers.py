@@ -20,10 +20,20 @@ from esi.exceptions import (
 
 # AA Killstats
 from killstats.errors import DownTimeError
-from killstats.providers import is_retryable_esi_error, retry_task_on_esi_error
+from killstats.providers import esi, is_retryable_esi_error, retry_task_on_esi_error
 from killstats.tests import NoSocketsTestCase
 
 MODULE_PATH = "killstats.providers"
+
+
+class TestEsiClient(NoSocketsTestCase):
+    @override_settings(DEBUG=False)
+    def test_client_loads_with_debug_disabled(self):
+        # when
+        client = esi.client
+        # then
+        self.assertTrue(hasattr(client.Killmails, "GetKillmailsKillmailIdKillmailHash"))
+        self.assertTrue(hasattr(client.Universe, "PostUniverseNames"))
 
 
 @override_settings(
