@@ -28,6 +28,10 @@ Section Order:
 
 <!-- Your changes go here -->
 
+### Fixed
+
+- [FIX] Bundle templates load `killstats_sri` instead of `sri`: its `sri_static` works with django-sri 0.8 (Alliance Auth 5) and 1.0 (Alliance Auth 6), which dropped `sri_static`
+
 ### Added
 
 - Tests: `test_client_loads_with_debug_disabled` checks that the ESI client loads every operation the app needs with `DEBUG=False`
