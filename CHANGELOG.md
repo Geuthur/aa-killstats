@@ -35,6 +35,7 @@ Section Order:
 ### Fixed
 
 - [FIX] The task tests in `TestMissingKillmailsTasks` no longer fail during the daily ESI downtime (11:00 to 11:15 UTC): they turn off the downtime check with `DISABLE_DAILY_DOWNTIME_CHECK`.
+- [FIX] Migrations depend on `eveonline.0019_v5squash` instead of older migrations that Alliance Auth 6 no longer ships
 
 ### Changed
 
@@ -46,6 +47,7 @@ Section Order:
 - pre-commit targets Python 3.12 (pyupgrade, black, blacken-docs, pylint), `tox.ini` no longer lists Python 3.11
 - Requires Alliance Auth 5.2 or newer (was 5.0), like the other apps
 - Tests: the permission check also covers templates (`perms.killstats.*`) and lives in `tests/test_permissions.py`
+- Tests: new tox environment `allianceauth-development` (`make tox-tests-development`) and non-blocking CI job "AA Development" test against Alliance Auth 6 / Django 6
 
 ## [5.0.0] - 2026-11-24
 
