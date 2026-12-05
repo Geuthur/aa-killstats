@@ -49,6 +49,10 @@ Section Order:
 - Tests: the permission check also covers templates (`perms.killstats.*`) and lives in `tests/test_permissions.py`
 - Tests: new tox environment `allianceauth-development` (`make tox-tests-development`) and non-blocking CI job "AA Development" test against Alliance Auth 6 / Django 6
 
+### Removed
+
+- Unused legacy files from before React: `base.html`, the `navigation/` and `bundles/` templates, `static/killstats/js/`, `static/killstats/css/` and the spinner GIF. No page loaded them, and their `{% sri_static %}` fails under Alliance Auth 6 (django-sri 1.0). The permission test now anchors on `views.py` instead of the removed `administration.html`.
+
 ## [5.0.0] - 2026-11-24
 
 > [!IMPORTANT]

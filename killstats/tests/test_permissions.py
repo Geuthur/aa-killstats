@@ -52,7 +52,7 @@ class TestPermissionStrings(TestCase):
         codenames = {codename for codename, _ in General._meta.permissions}
         used = _used_permissions()
         self.assertTrue(used)
-        self.assertIn(("administration.html", __app_name__, "admin_access"), used)
+        self.assertIn(("views.py", __app_name__, "admin_access"), used)
         for filename, label, codename in used:
             with self.subTest(file=filename, permission=f"{label}.{codename}"):
                 self.assertEqual(label, __app_name__)
