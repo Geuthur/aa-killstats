@@ -50,6 +50,7 @@ Section Order:
 - Tests: the permission check also covers templates (`perms.killstats.*`) and lives in `tests/test_permissions.py`
 - Tests: new tox environment `allianceauth-development` (`make tox-tests-development`) and non-blocking CI job "AA Development" test against Alliance Auth 6 / Django 6
 - CI: non-blocking job "AA Migration" upgrades a MariaDB database from Alliance Auth 5 to Alliance Auth 6 and checks that the data is kept (`.github/scripts/aa6-migration-check.sh`, app-specific `aa6_migration_check.py`)
+- Frontend: `tsconfig.app.json` loads the jest-dom types for Vitest, like the app template
 
 ### Removed
 
