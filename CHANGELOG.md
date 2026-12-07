@@ -40,6 +40,7 @@ Section Order:
 
 ### Changed
 
+- README: new layout with feature table, step-by-step installation, permission and settings tables with current defaults and an update guide
 - Frontend: aa-geuthur-react 2.0.0
 - Frontend: `renderLink`, `renderShipImage`, `renderCharacterPortrait` and `zKillboardLink` live in `frontend/src/Utils/killboard.tsx` instead of aa-geuthur-react, which drops them (only this app used them)
 - CI: checks run only on pull requests and pushes to `master`; the separate PyPI build test workflow is removed, `release.yml` builds the package on release

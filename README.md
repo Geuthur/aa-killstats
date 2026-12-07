@@ -1,102 +1,123 @@
-# Killstats module for AllianceAuth.<a name="aa-killstats"></a>
+<div align="center">
 
-[![pre-commit.ci status](https://results.pre-commit.ci/badge/github/Geuthur/aa-killstats/master.svg)](https://results.pre-commit.ci/latest/github/Geuthur/aa-killstats/master)
-[![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
-[![Tests](https://github.com/Geuthur/aa-killstats/actions/workflows/autotester.yml/badge.svg)](https://github.com/Geuthur/aa-killstats/actions/workflows/autotester.yml)
+# 🎯 AA Killstats
+
+**Killboard statistics for Corporations and Alliances for [Alliance Auth](https://gitlab.com/allianceauth/allianceauth).**
+See kills, losses, ISK efficiency, Hall of Fame, Hall of Shame and the Top 10 pilots of your corporation or alliance, per year or month.
+
+[![Release](https://img.shields.io/pypi/v/aa-killstats?label=release)](https://pypi.org/project/aa-killstats/)
+[![Python](https://img.shields.io/pypi/pyversions/aa-killstats)](https://pypi.org/project/aa-killstats/)
+[![Django](https://img.shields.io/pypi/frameworkversions/django/aa-killstats.svg?label=django)](https://pypi.org/project/aa-killstats/)
+[![License](https://img.shields.io/github/license/geuthur/aa-killstats)](LICENSE)
+<br>
+[![Checks](https://github.com/Geuthur/aa-killstats/actions/workflows/autotester.yml/badge.svg)](https://github.com/Geuthur/aa-killstats/actions/workflows/autotester.yml)
 [![codecov](https://codecov.io/gh/Geuthur/aa-killstats/graph/badge.svg?token=jRicu5enZF)](https://codecov.io/gh/Geuthur/aa-killstats)
+[![pre-commit.ci status](https://results.pre-commit.ci/badge/github/Geuthur/aa-killstats/master.svg)](https://results.pre-commit.ci/latest/github/Geuthur/aa-killstats/master)
 [![Translation status](https://weblate.geuthur.de/widget/allianceauth/aa-killstats/svg-badge.svg)](https://weblate.geuthur.de/engage/allianceauth/)
 [![Discord](https://img.shields.io/discord/337275567487320064?label=discord)](https://discord.gg/WrHzA4rnxA)
 
-[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/W7W810Q5J4)
+[Features](#-features) · [Screenshots](#-screenshots) · [Installation](#-installation) · [Permissions](#-permissions) · [Settings](#%EF%B8%8F-settings) · [Updating](#-updating) · [Translations](#-translations)
 
-Killstats for Corporations & Alliances, Hall of Fame, Hall of Shame, etc.
+![Killboard](https://raw.githubusercontent.com/geuthur/aa-killstats/master/docs/img/killstats.png)
 
-## -
+</div>
 
-- [AA Killstats](#aa-killstats)
-  - [Features](#features)
-  - [Upcoming](#upcoming)
-  - [Installation](#features)
-    - [Step 1 - Install the Package](#step1)
-    - [Step 2 - Configure Alliance Auth](#step2)
-    - [Step 3 - Add the Scheduled Tasks and Settings](#step3)
-    - [Step 4 - Migrate & Preload EVE SDE Data](#step4)
-      - [Step 4.1 - Migrate App and collect static](#step41)
-    - [Step 5 - Setting up Permissions](#step5)
-    - [Step 6 - (Optional) Setting up Compatibilies](#step6)
-  - [Highlights](#highlights)
-  - [Translations](#translations)
-  - [Contributing](#contributing)
+______________________________________________________________________
 
-## Features<a name="features"></a>
+## ✨ Features
 
-- Graphical Overview
-- Corporation & Alliance Overview
-- Kills/Losses
-- Hall of Fame, Hall of Shame
-- Killstats like Top Kill, Top Killer, Top Loss, Alltime Killer, etc.
-- Top 10 list for each Month
+|     | Area              | What you get                                                                                                        |
+| :-: | :---------------- | :------------------------------------------------------------------------------------------------------------------ |
+| 📊  | **Statistics**    | Total kills, active PvP pilots, ISK destroyed, ISK lost and efficiency for a corporation or alliance                |
+| ⚔️  | **Killmails**     | Kills and losses in a table with ship, victim, final blow, location, pilots and ISK value, with links to zKillboard |
+| 🏆  | **Hall of Fame**  | The most valuable kills of your pilots, with the best attacker of your side                                         |
+| 💀  | **Hall of Shame** | The most valuable losses of your pilots                                                                             |
+| 🥇  | **Top 10 pilots** | Top 10 attackers by kills and top 10 victims by losses, with the main character of alts                             |
+| 🏢  | **Overview**      | All tracked corporations and alliances at a glance, with a filter by name or ID                                     |
 
-## Upcoming<a name="upcoming"></a>
+**Everywhere**
 
-- Filtering Settings for each Corporation / Alliance
-- Administration Access for specific Corps or Alliances
+- 📅 Filter by year and month, or show all time
+- 🔄 Killmails arrive from zKillboard automatically; missing killmails are imported in the background
+- ⚡ API responses of the statistics are cached for 5 minutes
+- 🌍 Translated into several languages via Weblate
 
-## Highlights<a name="highlights"></a>
+## 📸 Screenshots
 
-![Killboard](https://raw.githubusercontent.com/Geuthur/aa-killstats/master/docs/img/killstats.png)
-![Overview](https://raw.githubusercontent.com/Geuthur/aa-killstats/master/docs/img/overview.png)
+<table>
+  <tr>
+    <td align="center"><img src="https://raw.githubusercontent.com/geuthur/aa-killstats/master/docs/img/killstats.png" alt="Killboard" width="400"><br><b>Killboard</b></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/geuthur/aa-killstats/master/docs/img/overview.png" alt="Overview" width="400"><br><b>Overview</b></td>
+  </tr>
+</table>
 
-## Installation<a name="installation"></a>
+## 📦 Installation
 
-> [!NOTE]
-> AA Killstats needs at least Alliance Auth v5
-> Please make sure to update your Alliance Auth before you install this APP
+> [!IMPORTANT]
+> **Requirements:** Alliance Auth **5.2** or newer, Python 3.12 to 3.14.
+> AA Killstats uses [django-eveonline-sde](https://pypi.org/project/django-eveonline-sde/) for EVE static data; it is installed automatically.
 
-### Step 1 - Install the Package<a name="step1"></a>
+### 1. Install the package
 
-Make sure you're in your virtual environment (venv) of your Alliance Auth then install the pakage.
+Activate the virtual environment of your Alliance Auth, then:
 
 ```shell
 pip install aa-killstats
 ```
 
-### Step 2 - Configure Alliance Auth<a name="step2"></a>
-
-Configure your Alliance Auth settings (`local.py`) as follows:
+### 2. Add the apps to `local.py`
 
 ```python
-INSTALLED_APPS = [
-    # other apps
-    "eve_sde",  # only if it not already existing
+INSTALLED_APPS += [
+    "eve_sde",  # skip if already installed
     "killstats",
-    # other apps?
 ]
 
-# This line is right below the `INSTALLED_APPS` list, if not already exist!
+# Required by eve_sde, skip if already present
 INSTALLED_APPS = ["modeltranslation"] + INSTALLED_APPS
 ```
 
-### Step 3 - Add the Scheduled Tasks<a name="step3"></a>
-
-To set up the Scheduled Tasks add following code to your `local.py`
+### 3. Add the scheduled tasks to `local.py`
 
 ```python
 if "killstats" in INSTALLED_APPS:
     CELERYBEAT_SCHEDULE["Killstats :: Check for Killmails"] = {
         "task": "killstats.tasks.run_tracker_zkb",
-        "schedule": crontab(minute="*/1"),
+        "schedule": crontab(minute="*/1"),  # every minute
     }
     CELERYBEAT_SCHEDULE["Killstats :: Check for Missing Killmail Data"] = {
         "task": "killstats.tasks.run_tracker_missing_data",
-        "schedule": crontab(minute="*/15"),
+        "schedule": crontab(minute="*/15"),  # every 15 minutes
+    }
+
+# Skip if you already have it
+if "eve_sde" in INSTALLED_APPS:
+    CELERYBEAT_SCHEDULE["EVE SDE :: Check for SDE Updates"] = {
+        "task": "eve_sde.tasks.check_for_sde_updates",
+        "schedule": crontab(minute="0", hour="12"),  # daily 12:00 UTC
     }
 ```
 
-### Step 3.1 - (Optional) Add own Logger File
+### 4. Migrate, load the SDE and collect static files
 
-To set up the Logger add following code to your `local.py`
-Ensure that you have writing permission in logs folder.
+```shell
+python manage.py migrate
+python manage.py esde_load_sde   # once, skip if already loaded
+python manage.py collectstatic --noinput
+```
+
+### 5. Restart Alliance Auth
+
+Restart your supervisor services (or containers) so the workers pick up the new tasks.
+
+### 6. Give permissions and add corporations
+
+Give your members `killstats.basic_access` (see [Permissions](#-permissions)). A user with `admin_access` adds a corporation or alliance with **Add Corporation** or **Add Alliance** in the Killstats menu and logs in with the character that belongs to it.
+
+<details>
+<summary><b>Optional: own log file</b></summary>
+
+Make sure Alliance Auth can write to the `log` folder.
 
 ```python
 LOGGING["handlers"]["killstats_file"] = {
@@ -113,55 +134,54 @@ LOGGING["loggers"]["extensions.killstats"] = {
 }
 ```
 
-### Step 4 - Migrate & Preload EVE SDE Data<a name="step4"></a>
+</details>
 
-AA Killstats uses EVE SDE data to map IDs to names for EveTypes. You will need to preload some data from SDE once.
+## 🔐 Permissions
+
+> [!NOTE]
+> All permissions belong to the app `killstats`. Every API URL of the app requires `basic_access`.
+
+| Permission     | Who should get it | Grants                                                                                                                       |
+| :------------- | :---------------- | :--------------------------------------------------------------------------------------------------------------------------- |
+| `basic_access` | All members       | Use the app. The overview shows only the tracked corporation and alliance of the user's main character                       |
+| `admin_access` | Administrators    | Add corporations and alliances (needs `basic_access` as well) and see all tracked corporations and alliances in the overview |
+
+## ⚙️ Settings
+
+All settings are optional and go into `local.py`.
+
+| Setting                        | Default       | Description                                                                                                   |
+| :----------------------------- | :------------ | :------------------------------------------------------------------------------------------------------------ |
+| `KILLSTATS_APP_NAME`           | `"Killstats"` | Name of the app in the menu                                                                                   |
+| `KILLSTATS_STORAGE_LIFETIME`   | `259200`      | Seconds a received killmail stays in the temporary storage (3 days)                                           |
+| `KILLSTATS_BULK_BATCH_SIZE`    | `500`         | Database rows per batch. Lower it (e.g. `250`) on `max_allowed_packet` errors                                 |
+| `KILLSTATS_API_CACHE_LIFETIME` | `10`          | Defined as API cache lifetime in minutes, but not used by the code at the moment                              |
+| `KILLSTATS_TASKS_TIME_LIMIT`   | `1800`        | Time limit of the tasks in seconds                                                                            |
+| `KILLSTATS_TASKS_TIMEOUT`      | `600`         | Hard timeout of the tasks in seconds                                                                          |
+| `KILLSTATS_ZKB_RATE_TIMEOUT`   | `10`          | Seconds a request to zKillboard may wait for a free rate slot, `0` means do not wait                          |
+| `KILLSTATS_MAX_ZKB_PER_SEC`    | `2`           | Maximum requests per second to zKillboard across all workers                                                  |
+| `KILLSTATS_ESI_BUCKET`         | `600`         | Remaining ESI killmail bucket tokens at or below which the command `killstats_sync_killmails` waits 5 minutes |
+
+## 🔄 Updating
 
 ```shell
-python manage.py migrate eve_sde
-python manage.py esde_load_sde
-```
-
-### Step 4.1 - Migrate App and collect static<a name="step41">
-
-Migrate the app and collect static.
-
-```shell
-python manage.py migrate killstats
+pip install -U aa-killstats
+python manage.py migrate
 python manage.py collectstatic --noinput
 ```
 
-### Step 5 - Setting up Permissions<a name="step5"></a>
+Then restart Alliance Auth. Check the [CHANGELOG](CHANGELOG.md) for breaking changes first.
 
-With the Following IDs you can set up the permissions for the KILLSTATS
-
-| ID             | Description                     |                                                                  |
-| :------------- | :------------------------------ | :--------------------------------------------------------------- |
-| `basic_access` | Can access this app, Killstats. | All Members with the Permission can access the Killstats App.    |
-| `admin_access` | Has access to all killstats.    | Has access to all Killstats Views, Can add Corporation/Alliance. |
-
-### Step 6 - (Optional) Setting up Compatibilies<a name="step6"></a>
-
-The Following Settings can be setting up in the `local.py`
-
-| Setting                        | Configuration(default)     | Description                                  |
-| :----------------------------- | :------------------------- | :------------------------------------------- |
-| `KILLSTATS_APP_NAME`           | `"YOURNAME"` ("Killstats") | Set the name of the APP.                     |
-| `KILLSTATS_API_CACHE_LIFETIME` | `5` (10)                   | Set Cache Lifetime for Killstats in Minutes. |
-
-### Step 6 - (Optional) Settings<a name="step6"></a>
-
-- KILLSTATS_BULK_BATCH_SIZE: `500` - Maximum database batch size per operation. Reduce (e.g., 250) if encountering 'max_allowed_packet' errors, increase for better performance if MySQL is configured with higher limits
-
-## Translations<a name="translations"></a>
+## 🌍 Translations
 
 [![Translations](https://weblate.geuthur.de/widget/allianceauth/aa-killstats/multi-auto.svg)](https://weblate.geuthur.de/engage/allianceauth/)
 
-Help us translate this app into your language or improve existing translations. Join our team!"
+Help translate AA Killstats into your language on [Weblate](https://weblate.geuthur.de/engage/allianceauth/).
 
-The texts of the app live in the namespace `translation` (`frontend/i18n/<lng>/translation.json`). The shared frontend components (tables, modals, menu, loaders) come from the npm package [aa-geuthur-react](https://github.com/Geuthur/aa-geuthur-react); their texts live in the namespace `aa-geuthur-react`, which the package bundles and registers with i18next itself, so the app neither copies nor loads them. Both are translated on Weblate, the package in its own component. Only `en` holds the English text as value (the scanner maintains only that file); the other languages hold only real translations as Weblate writes them, and a missing key falls back to English at runtime (`fallbackLng: "en"`).
+## 🤝 Contributing
 
-## Contributing <a name="contributing"></a>
+Bug reports and ideas are welcome in the [issues](https://github.com/Geuthur/aa-killstats/issues). Before a pull request, please read the [contribution guidelines](CONTRIBUTING.md).
 
-You want to improve the project?
-Please ensure you read the [contribution guidelines](https://github.com/Geuthur/aa-killstats/blob/master/CONTRIBUTING.md)
+If you like the app, you can support it here:
+
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/W7W810Q5J4)
