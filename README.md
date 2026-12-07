@@ -18,8 +18,6 @@ See kills, losses, ISK efficiency, Hall of Fame, Hall of Shame and the Top 10 pi
 
 [Features](#-features) · [Screenshots](#-screenshots) · [Installation](#-installation) · [Permissions](#-permissions) · [Settings](#%EF%B8%8F-settings) · [Updating](#-updating) · [Translations](#-translations)
 
-![Killboard](https://raw.githubusercontent.com/geuthur/aa-killstats/master/docs/img/killstats.png)
-
 </div>
 
 ______________________________________________________________________
