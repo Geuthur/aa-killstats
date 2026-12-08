@@ -32,9 +32,9 @@ dynamic = [
     "version",
 ]
 dependencies = [
-    "allianceauth>=5.2",
+    "allianceauth>=5.5",
     "dacite",
-    "django-eveonline-sde",
+    "django-eveonline-sde>=2",
     "django-ninja>=1.5,<2",
 ]
 optional-dependencies.tests-allianceauth-development = [
