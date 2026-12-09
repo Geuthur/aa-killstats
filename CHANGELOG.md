@@ -34,6 +34,7 @@ Section Order:
 
 ### Fixed
 
+- [FIX] Tracker tasks skip a killmail with a warning when it is no longer in the temporary storage instead of failing with `KillmailDoesNotExist`
 - [FIX] Log entries show the calling module again (e.g. `killstats.tasks`) instead of `killstats.providers` for every message: `AppLogger` names each entry after the module it comes from
 
 ## [5.1.0] - 2026-12-09
