@@ -17,6 +17,7 @@ from eve_sde.models import SolarSystem
 # AA Killstats
 from killstats.api import schema
 from killstats.api.helpers import _build_main_name_map
+from killstats.models.general import EveEntity
 from killstats.models.killboard import Attacker, Killmail
 from killstats.providers import logger
 
@@ -48,26 +49,36 @@ class ApiEndpoints:
 
             alt_mapping = _build_main_name_map(entity_type, entity_id)
 
-            top_qs = (
+            # Group by character ID only and load the names of the top rows
+            # afterwards: joining the names into the GROUP BY is slow for large
+            # alliances. A character appears at most once per killmail, so a
+            # plain Count gives the number of kills.
+            top_rows = list(
                 Attacker.objects.for_entity(entity_type, entity_id)
                 .filter(filters.att_date_q)
-                .values("character_id", "character__name")
+                .exclude(character_id__isnull=True)
+                .values("character_id")
                 .annotate(
-                    kills=Count("killmail_id", distinct=True),
+                    kills=Count("killmail_id"),
                     total_value=Sum("killmail__victim_total_value"),
                 )
-                .order_by("-kills", "character__name")[: filters.limit]
+                .order_by("-kills", "-total_value", "character_id")[: filters.limit]
+            )
+            names = dict(
+                EveEntity.objects.filter(
+                    id__in=[row["character_id"] for row in top_rows]
+                ).values_list("id", "name")
             )
 
             pilots = [
                 schema.TopPilotSchema(
                     character_id=row["character_id"],
-                    character_name=row["character__name"] or "Unknown",
+                    character_name=names.get(row["character_id"]) or "Unknown",
                     main_name=alt_mapping.get(row["character_id"]),
                     count=row["kills"],
                     total_value=row["total_value"] or 0,
                 )
-                for row in top_qs
+                for row in top_rows
             ]
 
             return schema.TopPilotsResponse(pilots=pilots)

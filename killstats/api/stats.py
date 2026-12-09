@@ -9,7 +9,7 @@ from ninja import NinjaAPI, Query
 from ninja.decorators import decorate_view
 
 # Django
-from django.db.models import Q, Sum
+from django.db.models import Sum
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import cache_page
 
@@ -47,20 +47,16 @@ class ApiEndpoints:
         ):
 
             try:
-                # Determine the query for the attacker's killmails based on the entity type.
-                if entity_type == "alliance":
-                    attacker_km_q = Q(attacker_killmail__alliance_id=entity_id)
-                elif entity_type == "corporation":
-                    attacker_km_q = Q(attacker_killmail__corporation_id=entity_id)
-                elif entity_type == "character":
-                    attacker_km_q = Q(attacker_killmail__character_id=entity_id)
-                else:
-                    attacker_km_q = Q()
-
                 # Fetch the top killmails for the given entity and time period.
+                # A subquery instead of a join with DISTINCT lets the database
+                # walk the killmails by value and stop after the limit.
+                entity_km_ids = Attacker.objects.for_entity(
+                    entity_type, entity_id
+                ).values("killmail_id")
                 fame_killmails = list(
-                    Killmail.objects.filter(attacker_km_q, filters.km_date_q)
-                    .distinct()
+                    Killmail.objects.filter(
+                        filters.km_date_q, killmail_id__in=entity_km_ids
+                    )
                     .select_related("victim", "victim_ship")
                     .order_by("-victim_total_value")[: filters.limit]
                 )

@@ -17,6 +17,7 @@ from killstats.api import api
 from killstats.tests import AuthTestCase
 from killstats.tests.testdata.killstats import (
     AttackerFactory,
+    EveEntityCharacterFactory,
     EveEntityCorporationFactory,
     KillmailFactory,
     UserMainFactory,
@@ -91,6 +92,37 @@ class TestKillboardApi(AuthTestCase):
         self.assertEqual(len(data["pilots"]), 1)
         self.assertEqual(data["pilots"][0]["count"], 1)
         self.assertEqual(data["pilots"][0]["total_value"], 10000000)
+
+    def test_get_top_attackers_api_should_order_by_kills_and_skip_attackers_without_character(
+        self,
+    ):
+        # Test Data
+        corp_id = 98000004
+        corp_entity = EveEntityCorporationFactory(id=corp_id)
+        pilot_a = EveEntityCharacterFactory(name="Pilot A")
+        pilot_b = EveEntityCharacterFactory(name="Pilot B")
+        test_date = datetime(2026, 9, 15, 12, 0, 0, tzinfo=timezone.utc)
+        km_1 = KillmailFactory(killmail_date=test_date, victim_total_value=1000)
+        km_2 = KillmailFactory(killmail_date=test_date, victim_total_value=2000)
+        AttackerFactory(killmail=km_1, corporation=corp_entity, character=pilot_a)
+        AttackerFactory(killmail=km_2, corporation=corp_entity, character=pilot_a)
+        AttackerFactory(killmail=km_2, corporation=corp_entity, character=pilot_b)
+        # Structure or NPC without character
+        AttackerFactory(killmail=km_2, corporation=corp_entity, character=None)
+
+        # Test Action
+        response = self.client.get(
+            f"/stats/v2/attackers/corporation/{corp_id}/?year=2026&month=9",
+            user=self.user,
+        )
+
+        # Expected Result
+        self.assertEqual(response.status_code, HTTPStatus.OK)
+        pilots = response.json()["pilots"]
+        self.assertEqual(
+            [(p["character_name"], p["count"], p["total_value"]) for p in pilots],
+            [("Pilot A", 2, 3000), ("Pilot B", 1, 2000)],
+        )
 
     def test_get_top_victims_api_should_return_top_victims(self):
         # Test Data
