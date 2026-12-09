@@ -26,6 +26,7 @@ from esi.exceptions import (
 # AA Killstats
 from killstats import tasks
 from killstats.errors import DownTimeError
+from killstats.helpers.killmailbody import KillmailBody
 from killstats.models import Killmail
 from killstats.providers import DOWNTIME_TIMER
 from killstats.tasks import (
@@ -33,7 +34,11 @@ from killstats.tasks import (
     check_and_import_corporation_killmails_task,
 )
 from killstats.tests import AuthTestCase
-from killstats.tests.testdata.killstats import KillmailBodyFactory
+from killstats.tests.testdata.killstats import (
+    AlliancesAuditFactory,
+    CorporationsAuditFactory,
+    KillmailBodyFactory,
+)
 
 UNIVERSE_NAMES_URL = "https://esi.evetech.net/universe/names"
 
@@ -268,3 +273,77 @@ class TestImportMissingKillmailsEsiErrors(AuthTestCase):
                 self.assertIsInstance(
                     mock_retry.call_args.kwargs["exc"], HTTPServerError
                 )
+
+
+@override_settings(DISABLE_DAILY_DOWNTIME_CHECK=True)
+class TestKillmailNotInStorage(AuthTestCase):
+    """A killmail missing from the temporary storage is skipped with a warning."""
+
+    MISSING_KILLMAIL_ID = 140446030
+
+    def setUp(self):
+        super().setUp()
+        cache.delete(KillmailBody._storage_key(self.MISSING_KILLMAIL_ID))
+
+    @patch(f"{MODULE_PATH}.store_killmail")
+    def test_run_tracker_corporation_should_skip_missing_killmail(
+        self, mock_store_killmail
+    ):
+        # Test Data
+        corporation = CorporationsAuditFactory()
+        corporation_id = corporation.corporation.corporation_id
+
+        # Test Action
+        with patch(f"{MODULE_PATH}.logger") as mock_logger:
+            tasks.run_tracker_corporation(
+                corporation_id=corporation_id,
+                killmail_id=self.MISSING_KILLMAIL_ID,
+            )
+
+        # Expected Result
+        mock_store_killmail.si.assert_not_called()
+        mock_logger.warning.assert_called_once()
+        self.assertEqual(
+            mock_logger.warning.call_args.args[1:],
+            (self.MISSING_KILLMAIL_ID, corporation_id),
+        )
+
+    @patch(f"{MODULE_PATH}.store_killmail")
+    def test_run_tracker_alliance_should_skip_missing_killmail(
+        self, mock_store_killmail
+    ):
+        # Test Data
+        alliance = AlliancesAuditFactory()
+        alliance_id = alliance.alliance.alliance_id
+
+        # Test Action
+        with patch(f"{MODULE_PATH}.logger") as mock_logger:
+            tasks.run_tracker_alliance(
+                alliance_id=alliance_id,
+                killmail_id=self.MISSING_KILLMAIL_ID,
+            )
+
+        # Expected Result
+        mock_store_killmail.si.assert_not_called()
+        mock_logger.warning.assert_called_once()
+        self.assertEqual(
+            mock_logger.warning.call_args.args[1:],
+            (self.MISSING_KILLMAIL_ID, alliance_id),
+        )
+
+    def test_store_killmail_should_skip_missing_killmail(self):
+        # Test Action
+        with (
+            patch(
+                f"{MODULE_PATH}.Killmail.objects.create_from_killmail"
+            ) as mock_create,
+            patch(f"{MODULE_PATH}.logger") as mock_logger,
+        ):
+            tasks.store_killmail(self.MISSING_KILLMAIL_ID)
+
+        # Expected Result
+        mock_create.assert_not_called()
+        mock_logger.warning.assert_called_once()
+        self.assertEqual(
+            mock_logger.warning.call_args.args[1:], (self.MISSING_KILLMAIL_ID,)
+        )

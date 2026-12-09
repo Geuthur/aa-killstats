@@ -11,7 +11,7 @@ from allianceauth.services.tasks import QueueOnce
 
 # AA Killstats
 from killstats import __title__, app_settings
-from killstats.helpers.killmailbody import KillmailBody
+from killstats.helpers.killmailbody import KillmailBody, KillmailDoesNotExist
 from killstats.models.killboard import Killmail
 from killstats.models.killstatsaudit import AlliancesAudit, CorporationsAudit
 from killstats.providers import esi, logger, retry_task_on_esi_error
@@ -97,7 +97,15 @@ def run_tracker_corporation(corporation_id: int, killmail_id: int) -> None:
     corporation = CorporationsAudit.objects.get(
         corporation__corporation_id=corporation_id
     )
-    killmail = KillmailBody.get(killmail_id)
+    try:
+        killmail = KillmailBody.get(killmail_id)
+    except KillmailDoesNotExist:
+        logger.warning(
+            "%s: Killmail no longer in storage, skipping corporation %s",
+            killmail_id,
+            corporation_id,
+        )
+        return
     valid_killmail = corporation.is_corporation(killmail)
     if valid_killmail:
         Chain(
@@ -114,7 +122,15 @@ def run_tracker_corporation(corporation_id: int, killmail_id: int) -> None:
 def run_tracker_alliance(alliance_id: int, killmail_id: int) -> None:
     """Run the tracker for the given killmail"""
     alliance = AlliancesAudit.objects.get(alliance__alliance_id=alliance_id)
-    killmail = KillmailBody.get(killmail_id)
+    try:
+        killmail = KillmailBody.get(killmail_id)
+    except KillmailDoesNotExist:
+        logger.warning(
+            "%s: Killmail no longer in storage, skipping alliance %s",
+            killmail_id,
+            alliance_id,
+        )
+        return
     valid_killmail = alliance.is_alliance(killmail)
     if valid_killmail:
         Chain(
@@ -177,7 +193,11 @@ def store_killmail(self: Task, killmail_id: int) -> None:
 
     ESI outages and limits retry the task through `retry_task_on_esi_error`.
     """
-    killmail_body = KillmailBody.get(killmail_id)
+    try:
+        killmail_body = KillmailBody.get(killmail_id)
+    except KillmailDoesNotExist:
+        logger.warning("%s: Killmail no longer in storage, skipping", killmail_id)
+        return
     try:
         with retry_task_on_esi_error(self):
             Killmail.objects.create_from_killmail(killmail_body)
