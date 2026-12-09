@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AA Killstats\n"
 "Report-Msgid-Bugs-To: https://weblate.geuthur.de/projects/alliance-auth/aa-killstats/\n"
-"POT-Creation-Date: 2026-12-09 13:36+0100\n"
+"POT-Creation-Date: 2026-12-09 23:01+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -45,7 +45,7 @@ msgstr ""
 msgid "Add Alliance"
 msgstr ""
 
-#: killstats/api/killboard.py:230 killstats/api/stats.py:139
+#: killstats/api/killboard.py:241 killstats/api/stats.py:135
 msgid "An internal error occurred."
 msgstr ""
 
@@ -70,7 +70,7 @@ msgid "Name"
 msgstr ""
 
 #: killstats/models/killboard.py:76 killstats/models/killboard.py:84
-#: killstats/models/killboard.py:96 killstats/models/killboard.py:151
+#: killstats/models/killboard.py:96 killstats/models/killboard.py:158
 msgid "Unknown"
 msgstr ""
 
