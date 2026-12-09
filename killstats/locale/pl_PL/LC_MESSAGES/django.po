@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: AA Killstats\n"
 "Report-Msgid-Bugs-To: https://weblate.geuthur.de/projects/alliance-auth/aa-"
 "killstats/\n"
-"POT-Creation-Date: 2026-11-24 09:54+0100\n"
+"POT-Creation-Date: 2026-12-09 23:01+0100\n"
 "PO-Revision-Date: 2026-11-23 08:54+0000\n"
 "Last-Translator: Geuthur <devgeuthur@gmail.com>\n"
 "Language-Team: Polish <https://weblate.geuthur.de/projects/allianceauth/aa-"
@@ -65,48 +65,6 @@ msgid "Unknown"
 msgstr ""
 
 msgid "last missing check"
-msgstr ""
-
-msgid "January"
-msgstr ""
-
-msgid "February"
-msgstr ""
-
-msgid "March"
-msgstr ""
-
-msgid "April"
-msgstr ""
-
-msgid "May"
-msgstr ""
-
-msgid "June"
-msgstr ""
-
-msgid "July"
-msgstr ""
-
-msgid "August"
-msgstr ""
-
-msgid "September"
-msgstr ""
-
-msgid "October"
-msgstr ""
-
-msgid "November"
-msgstr ""
-
-msgid "December"
-msgstr ""
-
-msgid "Day"
-msgstr ""
-
-msgid "Month"
 msgstr ""
 
 msgid "Cannot add NPC Corporation to Killstats"
