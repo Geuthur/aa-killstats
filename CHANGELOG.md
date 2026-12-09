@@ -28,34 +28,24 @@ Section Order:
 
 <!-- Your changes go here -->
 
-### Added
-
-- Test: the English translation template must not contain `_plural` keys or a plain key next to its `_one`/`_other` forms (Weblate reports them as duplicate strings)
-
-### Fixed
-
-- [FIX] Tracker tasks skip a killmail with a warning when it is no longer in the temporary storage instead of failing with `KillmailDoesNotExist`
-- [FIX] Log entries show the calling module again (e.g. `killstats.tasks`) instead of `killstats.providers` for every message: `AppLogger` names each entry after the module it comes from
-
-### Changed
-
-- Faster Top Pilots, Active PvPers and Hall of Fame for large alliances and corporations: the corporation and alliance indexes on `killstats_attacker` include `character_id`, Top Pilots no longer lists attackers without a character
-
-### Removed
-
-- Five redundant indexes on `killstats_attacker` to reduce database size (run `OPTIMIZE TABLE killstats_attacker` afterwards to free the disk space)
-
 ## [5.1.0] - 2026-12-09
+
+> [!IMPORTANT]
+>
+> Migration `0006` rebuilds indexes on `killstats_attacker` and can take a while on large databases. Run `python manage.py migrate` outside peak hours, then run `OPTIMIZE TABLE killstats_attacker;` to free the disk space of the indexes dropped by migration `0005`.
 
 ### Added
 
 - Tests: `test_client_loads_with_debug_disabled` checks that the ESI client loads every operation the app needs with `DEBUG=False`
+- Test: the English translation template must not contain `_plural` keys or a plain key next to its `_one`/`_other` forms (Weblate reports them as duplicate strings)
 
 ### Fixed
 
 - Security (dev only): `i18next-scanner` uses the app's i18next through `overrides` instead of its bundled i18next 23 (GHSA-6jcc-5g8w-32mx); new plural keys get `_one`/`_other` instead of `_plural`; minimatch 11.0.10 (GHSA-3924-r96c-gp9w)
 - The task tests in `TestMissingKillmailsTasks` no longer fail during the daily ESI downtime (11:00 to 11:15 UTC): they turn off the downtime check with `DISABLE_DAILY_DOWNTIME_CHECK`.
 - Migrations depend on `eveonline.0019_v5squash` instead of older migrations that Alliance Auth 6 no longer ships
+- Tracker tasks skip a killmail with a warning when it is no longer in the temporary storage instead of failing with `KillmailDoesNotExist`
+- Log entries show the calling module again (e.g. `killstats.tasks`) instead of `killstats.providers` for every message: `AppLogger` names each entry after the module it comes from
 
 ### Changed
 
@@ -71,10 +61,12 @@ Section Order:
 - Tests: new tox environment `allianceauth-development` (`make tox-tests-development`) and non-blocking CI job "AA Development" test against Alliance Auth 6 / Django 6
 - CI: non-blocking job "AA Migration" upgrades a MariaDB database from Alliance Auth 5 to Alliance Auth 6 and checks that the data is kept (`.github/scripts/aa6-migration-check.sh`, app-specific `aa6_migration_check.py`)
 - Frontend: `tsconfig.app.json` loads the jest-dom types for Vitest, like the app template
+- Faster Top Pilots, Active PvPers and Hall of Fame for large alliances and corporations: the corporation and alliance indexes on `killstats_attacker` include `character_id`, Top Pilots no longer lists attackers without a character
 
 ### Removed
 
 - Unused legacy files from before React: `base.html`, the `navigation/` and `bundles/` templates, `static/killstats/js/`, `static/killstats/css/` and the spinner GIF. No page loaded them, and their `{% sri_static %}` fails under Alliance Auth 6 (django-sri 1.0). The permission test now anchors on `views.py` instead of the removed `administration.html`.
+- Five redundant indexes on `killstats_attacker` to reduce database size
 
 ## [5.0.0] - 2026-11-24
 
