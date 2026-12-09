@@ -162,14 +162,15 @@ class Attacker(models.Model):
         indexes = [
             # Corporation-level queries: filter by corp, group by character,
             # join to killmail for date range – all columns in one index.
+            # character_id makes top pilots and active PvPers index-only.
             models.Index(
-                fields=["corporation_id", "killmail_id"],
-                name="attacker_corp_km_idx",
+                fields=["corporation_id", "killmail_id", "character_id"],
+                name="attacker_corp_km_char_idx",
             ),
             # Alliance-level queries (same pattern as corp)
             models.Index(
-                fields=["alliance_id", "killmail_id"],
-                name="attacker_ally_km_idx",
+                fields=["alliance_id", "killmail_id", "character_id"],
+                name="attacker_ally_km_char_idx",
             ),
             # Character-level queries (character killboard)
             models.Index(

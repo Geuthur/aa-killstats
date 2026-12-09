@@ -37,6 +37,10 @@ Section Order:
 - [FIX] Tracker tasks skip a killmail with a warning when it is no longer in the temporary storage instead of failing with `KillmailDoesNotExist`
 - [FIX] Log entries show the calling module again (e.g. `killstats.tasks`) instead of `killstats.providers` for every message: `AppLogger` names each entry after the module it comes from
 
+### Changed
+
+- Faster Top Pilots, Active PvPers and Hall of Fame for large alliances and corporations: the corporation and alliance indexes on `killstats_attacker` include `character_id`, Top Pilots no longer lists attackers without a character
+
 ### Removed
 
 - Five redundant indexes on `killstats_attacker` to reduce database size (run `OPTIMIZE TABLE killstats_attacker` afterwards to free the disk space)

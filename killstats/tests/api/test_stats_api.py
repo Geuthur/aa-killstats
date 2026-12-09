@@ -65,6 +65,34 @@ class TestKillboardStatsApi(AuthTestCase):
         self.assertIn("hall_of_fame", data)
         self.assertIn("hall_of_shame", data)
 
+    def test_get_hall_endpoint_should_return_top_kills_in_period_once(self):
+        # Test Data
+        corp_id = 98000013
+        corp_entity = EveEntityCorporationFactory(id=corp_id)
+        in_period = datetime(2026, 9, 15, 12, 0, 0, tzinfo=timezone.utc)
+        out_of_period = datetime(2026, 8, 15, 12, 0, 0, tzinfo=timezone.utc)
+        km_small = KillmailFactory(killmail_date=in_period, victim_total_value=100)
+        km_big = KillmailFactory(killmail_date=in_period, victim_total_value=900)
+        km_old = KillmailFactory(killmail_date=out_of_period, victim_total_value=5000)
+        for km in (km_small, km_big, km_old):
+            AttackerFactory(killmail=km, corporation=corp_entity)
+        # Second attacker of the same corporation on the same killmail
+        AttackerFactory(killmail=km_big, corporation=corp_entity)
+
+        # Test Action
+        response = self.client.get(
+            f"/hall/v2/corporation/{corp_id}/?year=2026&month=9",
+            user=self.user,
+        )
+
+        # Expected Result
+        self.assertEqual(response.status_code, HTTPStatus.OK)
+        fame = response.json()["hall_of_fame"]
+        self.assertEqual(
+            [entry["killmail_id"] for entry in fame],
+            [km_big.killmail_id, km_small.killmail_id],
+        )
+
     def test_get_killmails_endpoint_should_return_killmails_list(self):
         # Test Data
         corp_id = 98000012
