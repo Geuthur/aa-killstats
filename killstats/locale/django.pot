@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AA Killstats\n"
 "Report-Msgid-Bugs-To: https://weblate.geuthur.de/projects/alliance-auth/aa-killstats/\n"
-"POT-Creation-Date: 2026-11-24 09:54+0100\n"
+"POT-Creation-Date: 2026-12-09 13:36+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -30,22 +30,18 @@ msgid "Alliance"
 msgstr ""
 
 #: killstats/api/general.py:62
-#: killstats/templates/killstats/navigation/navigation.html:4
 msgid "Corporation Overview"
 msgstr ""
 
 #: killstats/api/general.py:70
-#: killstats/templates/killstats/navigation/navigation.html:8
 msgid "Alliance Overview"
 msgstr ""
 
 #: killstats/api/general.py:79
-#: killstats/templates/killstats/navigation/administration.html:6
 msgid "Add Corporation"
 msgstr ""
 
 #: killstats/api/general.py:86
-#: killstats/templates/killstats/navigation/administration.html:11
 msgid "Add Alliance"
 msgstr ""
 
@@ -80,62 +76,6 @@ msgstr ""
 
 #: killstats/models/killstatsaudit.py:33 killstats/models/killstatsaudit.py:69
 msgid "last missing check"
-msgstr ""
-
-#: killstats/templates/killstats/bundles/killboard-js.html:20
-msgid "January"
-msgstr ""
-
-#: killstats/templates/killstats/bundles/killboard-js.html:20
-msgid "February"
-msgstr ""
-
-#: killstats/templates/killstats/bundles/killboard-js.html:20
-msgid "March"
-msgstr ""
-
-#: killstats/templates/killstats/bundles/killboard-js.html:20
-msgid "April"
-msgstr ""
-
-#: killstats/templates/killstats/bundles/killboard-js.html:21
-msgid "May"
-msgstr ""
-
-#: killstats/templates/killstats/bundles/killboard-js.html:21
-msgid "June"
-msgstr ""
-
-#: killstats/templates/killstats/bundles/killboard-js.html:21
-msgid "July"
-msgstr ""
-
-#: killstats/templates/killstats/bundles/killboard-js.html:21
-msgid "August"
-msgstr ""
-
-#: killstats/templates/killstats/bundles/killboard-js.html:22
-msgid "September"
-msgstr ""
-
-#: killstats/templates/killstats/bundles/killboard-js.html:22
-msgid "October"
-msgstr ""
-
-#: killstats/templates/killstats/bundles/killboard-js.html:22
-msgid "November"
-msgstr ""
-
-#: killstats/templates/killstats/bundles/killboard-js.html:22
-msgid "December"
-msgstr ""
-
-#: killstats/templates/killstats/bundles/killboard-js.html:24
-msgid "Day"
-msgstr ""
-
-#: killstats/templates/killstats/bundles/killboard-js.html:25
-msgid "Month"
 msgstr ""
 
 #: killstats/views.py:44

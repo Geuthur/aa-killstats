@@ -28,6 +28,8 @@ Section Order:
 
 <!-- Your changes go here -->
 
+## [5.1.0] - 2026-12-09
+
 ### Added
 
 - Tests: `test_client_loads_with_debug_disabled` checks that the ESI client loads every operation the app needs with `DEBUG=False`
@@ -35,8 +37,8 @@ Section Order:
 ### Fixed
 
 - Security (dev only): `i18next-scanner` uses the app's i18next through `overrides` instead of its bundled i18next 23 (GHSA-6jcc-5g8w-32mx); new plural keys get `_one`/`_other` instead of `_plural`; minimatch 11.0.10 (GHSA-3924-r96c-gp9w)
-- [FIX] The task tests in `TestMissingKillmailsTasks` no longer fail during the daily ESI downtime (11:00 to 11:15 UTC): they turn off the downtime check with `DISABLE_DAILY_DOWNTIME_CHECK`.
-- [FIX] Migrations depend on `eveonline.0019_v5squash` instead of older migrations that Alliance Auth 6 no longer ships
+- The task tests in `TestMissingKillmailsTasks` no longer fail during the daily ESI downtime (11:00 to 11:15 UTC): they turn off the downtime check with `DISABLE_DAILY_DOWNTIME_CHECK`.
+- Migrations depend on `eveonline.0019_v5squash` instead of older migrations that Alliance Auth 6 no longer ships
 
 ### Changed
 
@@ -47,9 +49,7 @@ Section Order:
 - CI: checks run only on pull requests and pushes to `master`; the separate PyPI build test workflow is removed, `release.yml` builds the package on release
 - GitHub: `CODEOWNERS` names `@Geuthur` instead of `@ppfeufer`
 - CI: Python tests run on 3.12 to 3.14 (3.10 and 3.11 dropped) and also against MySQL 9.7
-- Requires Python 3.12 or newer
-- pre-commit targets Python 3.12 (pyupgrade, black, blacken-docs, pylint), `tox.ini` no longer lists Python 3.11
-- Requires Alliance Auth 5.2 or newer (was 5.0), like the other apps
+- Requires Python 3.12 or newer; pre-commit and `tox.ini` target Python 3.12
 - Tests: the permission check also covers templates (`perms.killstats.*`) and lives in `tests/test_permissions.py`
 - Tests: new tox environment `allianceauth-development` (`make tox-tests-development`) and non-blocking CI job "AA Development" test against Alliance Auth 6 / Django 6
 - CI: non-blocking job "AA Migration" upgrades a MariaDB database from Alliance Auth 5 to Alliance Auth 6 and checks that the data is kept (`.github/scripts/aa6-migration-check.sh`, app-specific `aa6_migration_check.py`)
@@ -762,4 +762,5 @@ As of August 2025 zKB redis has changed their request limitations [see here](htt
 [4.0.0]: https://github.com/Geuthur/aa-killstats/compare/v3.0.1...v4.0.0 "v4.0.0"
 [4.0.1]: https://github.com/Geuthur/aa-killstats/compare/v4.0.0...v4.0.1 "v4.0.1"
 [5.0.0]: https://github.com/Geuthur/aa-killstats/compare/v4.0.1...v5.0.0 "v5.0.0"
-[in development]: https://github.com/Geuthur/aa-killstats/compare/v5.0.0...HEAD "In Development"
+[5.1.0]: https://github.com/Geuthur/aa-killstats/compare/v5.0.0...v5.1.0 "v5.1.0"
+[in development]: https://github.com/Geuthur/aa-killstats/compare/v5.1.0...HEAD "In Development"
