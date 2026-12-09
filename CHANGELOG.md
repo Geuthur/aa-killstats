@@ -37,6 +37,10 @@ Section Order:
 - [FIX] Tracker tasks skip a killmail with a warning when it is no longer in the temporary storage instead of failing with `KillmailDoesNotExist`
 - [FIX] Log entries show the calling module again (e.g. `killstats.tasks`) instead of `killstats.providers` for every message: `AppLogger` names each entry after the module it comes from
 
+### Removed
+
+- Five redundant indexes on `killstats_attacker` to reduce database size (run `OPTIMIZE TABLE killstats_attacker` afterwards to free the disk space)
+
 ## [5.1.0] - 2026-12-09
 
 ### Added
