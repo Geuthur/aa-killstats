@@ -28,6 +28,8 @@ Section Order:
 
 <!-- Your changes go here -->
 
+## [5.1.1] - 2026-12-12
+
 ### Fixed
 
 - Overview: "View Killstats" opens the corporation/alliance killboard in the same tab
@@ -780,4 +782,5 @@ As of August 2025 zKB redis has changed their request limitations [see here](htt
 [4.0.1]: https://github.com/Geuthur/aa-killstats/compare/v4.0.0...v4.0.1 "v4.0.1"
 [5.0.0]: https://github.com/Geuthur/aa-killstats/compare/v4.0.1...v5.0.0 "v5.0.0"
 [5.1.0]: https://github.com/Geuthur/aa-killstats/compare/v5.0.0...v5.1.0 "v5.1.0"
-[in development]: https://github.com/Geuthur/aa-killstats/compare/v5.1.0...HEAD "In Development"
+[5.1.1]: https://github.com/Geuthur/aa-killstats/compare/v5.1.0...v5.1.1 "v5.1.1"
+[in development]: https://github.com/Geuthur/aa-killstats/compare/v5.1.1...HEAD "In Development"
