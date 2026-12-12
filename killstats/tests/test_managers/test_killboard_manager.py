@@ -2,9 +2,11 @@
 
 # Standard Library
 from http import HTTPStatus
+from unittest.mock import patch
 
 # Third Party
 import pook
+import requests
 from evesde_factory.eve_sde import ItemCategoryFactory, ItemTypeFactory
 
 # AA Killstats
@@ -17,6 +19,8 @@ from killstats.tests.testdata.killstats import (
     KillmailFactory,
     UserMainFactory,
 )
+
+MODULE_PATH = "killstats.managers.killboard_manager"
 
 
 class TestKillmailQuerySet(AuthTestCase):
@@ -305,12 +309,74 @@ class TestKillmailManagerCheckMissingKillmails(AuthTestCase):
         )
 
         # Test Action
-        missing = Killmail.objects.check_missing_killmails(
-            alliance_id=99000001, pages=1, delay_between_pages=0
-        )
+        with patch(f"{MODULE_PATH}.logger") as mock_logger:
+            missing = Killmail.objects.check_missing_killmails(
+                alliance_id=99000001, pages=1, delay_between_pages=0
+            )
 
         # Expected Result
         self.assertEqual(missing, [])
+        mock_logger.warning.assert_called_once()
+        mock_logger.error.assert_not_called()
+
+    @pook.on
+    def test_check_missing_killmails_on_timeout_should_log_warning_without_traceback(
+        self,
+    ):
+        # Test Data
+        pook.get("https://zkillboard.com/api/corporationID/98000001/page/1/").error(
+            requests.ReadTimeout("Read timed out. (read timeout=15)")
+        )
+
+        # Test Action
+        with patch(f"{MODULE_PATH}.logger") as mock_logger:
+            missing = Killmail.objects.check_missing_killmails(
+                corporation_id=98000001, pages=1, delay_between_pages=0
+            )
+
+        # Expected Result
+        self.assertEqual(missing, [])
+        mock_logger.warning.assert_called_once()
+        self.assertNotIn("exc_info", mock_logger.warning.call_args.kwargs)
+        mock_logger.error.assert_not_called()
+
+    @pook.on
+    def test_check_missing_killmails_on_rate_limit_should_log_warning(self):
+        # Test Data
+        pook.get(
+            "https://zkillboard.com/api/corporationID/98000001/page/1/",
+            reply=HTTPStatus.TOO_MANY_REQUESTS,
+        )
+
+        # Test Action
+        with patch(f"{MODULE_PATH}.logger") as mock_logger:
+            missing = Killmail.objects.check_missing_killmails(
+                corporation_id=98000001, pages=1, delay_between_pages=0
+            )
+
+        # Expected Result
+        self.assertEqual(missing, [])
+        mock_logger.warning.assert_called_once()
+        mock_logger.error.assert_not_called()
+
+    @pook.on
+    def test_check_missing_killmails_on_client_error_should_log_error(self):
+        # Test Data
+        pook.get(
+            "https://zkillboard.com/api/corporationID/98000001/page/1/",
+            reply=HTTPStatus.NOT_FOUND,
+        )
+
+        # Test Action
+        with patch(f"{MODULE_PATH}.logger") as mock_logger:
+            missing = Killmail.objects.check_missing_killmails(
+                corporation_id=98000001, pages=1, delay_between_pages=0
+            )
+
+        # Expected Result
+        self.assertEqual(missing, [])
+        mock_logger.error.assert_called_once()
+        mock_logger.warning.assert_not_called()
 
 
 class TestKillmailManagerCreation(AuthTestCase):

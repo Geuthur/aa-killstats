@@ -28,6 +28,10 @@ Section Order:
 
 <!-- Your changes go here -->
 
+### Changed
+
+- zKillboard timeouts, connection errors, HTTP 429 and 5xx in the missing-killmail check are logged as a warning without traceback
+
 ## [5.1.0] - 2026-12-09
 
 > [!IMPORTANT]
