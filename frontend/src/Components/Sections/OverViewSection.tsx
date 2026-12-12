@@ -112,7 +112,7 @@ export function OverViewSection({ entityType }: OverviewPageProps) {
                                     </div>
                                 </div>
 
-                                {renderLink({url: killboardUrl, text: t("View Killstats"), external: true})}
+                                {renderLink({url: killboardUrl, text: t("View Killstats")})}
                             </div>
                         );
                     })}
