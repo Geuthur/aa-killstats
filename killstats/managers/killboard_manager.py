@@ -36,7 +36,14 @@ def _log_check_missing_error(page: int, exc: Exception) -> None:
     if isinstance(exc, requests.HTTPError) and exc.response is not None:
         status = exc.response.status_code
     is_transient = (
-        isinstance(exc, (requests.Timeout, requests.ConnectionError))
+        isinstance(
+            exc,
+            (
+                requests.Timeout,
+                requests.ConnectionError,
+                requests.exceptions.ChunkedEncodingError,
+            ),
+        )
         or status == HTTPStatus.TOO_MANY_REQUESTS
         or status >= HTTPStatus.INTERNAL_SERVER_ERROR
     )

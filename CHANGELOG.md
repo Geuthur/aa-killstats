@@ -30,7 +30,7 @@ Section Order:
 
 ### Changed
 
-- zKillboard timeouts, connection errors, HTTP 429 and 5xx in the missing-killmail check are logged as a warning without traceback
+- zKillboard timeouts, connection errors, aborted responses, HTTP 429 and 5xx in the missing-killmail check are logged as a warning without traceback
 
 ## [5.1.0] - 2026-12-09
 
