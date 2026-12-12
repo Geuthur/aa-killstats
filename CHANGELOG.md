@@ -28,6 +28,10 @@ Section Order:
 
 <!-- Your changes go here -->
 
+### Fixed
+
+- Overview: "View Killstats" opens the corporation/alliance killboard in the same tab
+
 ### Changed
 
 - zKillboard timeouts, connection errors, aborted responses, HTTP 429 and 5xx in the missing-killmail check are logged as a warning without traceback
