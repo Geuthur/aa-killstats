@@ -2,6 +2,7 @@
 
 # Standard Library
 import time
+from http import HTTPStatus
 from typing import TYPE_CHECKING, Any
 
 # Third Party
@@ -27,6 +28,39 @@ if TYPE_CHECKING:
 # AA Killstats
 from killstats import USER_AGENT_TEXT, __title__, app_settings
 from killstats.providers import logger
+
+
+def _log_check_missing_error(page: int, exc: Exception) -> None:
+    """Log transient zKillboard errors as warning, everything else as error with traceback."""
+    status = 0
+    if isinstance(exc, requests.HTTPError) and exc.response is not None:
+        status = exc.response.status_code
+    is_transient = (
+        isinstance(
+            exc,
+            (
+                requests.Timeout,
+                requests.ConnectionError,
+                requests.exceptions.ChunkedEncodingError,
+            ),
+        )
+        or status == HTTPStatus.TOO_MANY_REQUESTS
+        or status >= HTTPStatus.INTERNAL_SERVER_ERROR
+    )
+    if is_transient:
+        # zKillboard is slow or unavailable; the next run catches up.
+        logger.warning(
+            "zKillboard unavailable on page %s in check_missing, skipping until next run: %s",
+            page,
+            exc,
+        )
+        return
+    logger.error(
+        "Error fetching zKillboard page %s in check_missing: %s",
+        page,
+        exc,
+        exc_info=True,
+    )
 
 
 class KillmailQueryCore(models.QuerySet):
@@ -339,12 +373,7 @@ class KillmailManager(models.Manager["KillmailContext"]):
 
                     killmails.append(zKBWebKillmail.model_validate(zkb_mail))
             except (ValidationError, requests.RequestException) as exc:
-                logger.error(
-                    "Error fetching zKillboard page %s in check_missing: %s",
-                    page,
-                    exc,
-                    exc_info=True,
-                )
+                _log_check_missing_error(page, exc)
                 break
 
             for km in killmails:
