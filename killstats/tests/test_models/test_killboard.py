@@ -12,7 +12,7 @@ class TestKillstatsAuditModel(AuthTestCase):
 
         cls.killmail = KillmailFactory(
             killmail_id=1,
-            killmail_date="2023-01-30 00:00:00",
+            killmail_date="2023-01-30 00:00:00+00:00",
             victim__id=1001,
             victim__name="Gneuten",
             victim_ship__id=10001,
@@ -26,7 +26,7 @@ class TestKillstatsAuditModel(AuthTestCase):
     def test_str(self):
         self.assertEqual(
             str(self.killmail),
-            "Killmail 1 - 2023-01-30 00:00:00 - Gneuten - Victim Ship I (10001)",
+            "Killmail 1 - 2023-01-30 00:00:00+00:00 - Gneuten - Victim Ship I (10001)",
         )
 
     def test_get_victim_name(self):
