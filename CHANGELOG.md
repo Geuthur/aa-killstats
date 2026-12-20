@@ -32,6 +32,10 @@ Section Order:
 
 - Killboard: failed requests show an error with a button to try again instead of empty areas or "No killmails found."
 
+### Changed
+
+- Frontend: aa-geuthur-react 2.1.0, more contrast for small texts, tables can be sorted with the keyboard
+
 ## [5.2.0] - 2026-12-20
 
 ### Fixed
