@@ -28,6 +28,10 @@ Section Order:
 
 <!-- Your changes go here -->
 
+### Fixed
+
+- zKillboard: requests pause when zKillboard blocks the IP, and `sequence.json` is no longer requested every minute
+
 ## [5.2.1] - 2026-12-20
 
 ### Fixed

@@ -216,12 +216,12 @@ class KillmailBody(_KillmailBodyBase):
             retry_after: datetime = retry_after
             wait_time = (retry_after - timezone.now()).total_seconds()
             if wait_time > 0:
-                logger.warning(
-                    "ZKB rate limit requires waiting %.3fs due to Too Many Requests",
-                    wait_time,
-                )
-                time.sleep(wait_time)
-                return True
+                logger.debug("zKB requests are paused for %.3fs", wait_time)
+                # Never block a worker for a long pause, the next run checks again
+                can_wait = wait_time <= app_settings.KILLSTATS_ZKB_RATE_TIMEOUT
+                if can_wait:
+                    time.sleep(wait_time)
+                return can_wait
             # Retry-After has passed, remove it
             cache.delete(constants.RETRY_AFTER_KEY)
 
@@ -261,48 +261,72 @@ class KillmailBody(_KillmailBodyBase):
     @staticmethod
     def _too_many_requests_delay(response: requests.Response) -> bool:
         """
-        Handles HTTP 429 Too Many Requests responses from ZKB.
-        If the response includes a 'Retry-After' header, sets a delay in the cache and returns True to indicate the operation should be retried later.
-        If the header is missing, uses a default delay value.
-        Returns False if the response status is not 429, indicating the operation can continue.
+        Handles responses from ZKB that tell us to stop (HTTP 429 and 403).
+
+        Pauses all R2Z2 requests for the time given in the 'Retry-After' header,
+        or for a default time if the header is missing or not a number of seconds.
+        Returns False if the response is not a block, the operation can continue.
         """
-        if response.status_code == HTTPStatus.TOO_MANY_REQUESTS:
-            try:
-                wait_time = int(response.headers.get("Retry-After"))
-                logger.debug(
-                    "Received 429 Too Many Requests. Retrying after %s seconds.",
-                    wait_time,
-                )
-            except KeyError:
-                logger.debug(
-                    "Received 429 Too Many Requests without Retry-After header. Waiting default %s seconds.",
-                    constants.RETRY_DELAY,
-                )
-                wait_time = constants.RETRY_DELAY
-            # Set the retry after time in cache
-            cache.set(
-                f"{__title__.upper()}_RETRY_AFTER",
-                timezone.now() + timezone.timedelta(seconds=wait_time),
-            )
-            return True
-        return False
+        if response.status_code not in (
+            HTTPStatus.TOO_MANY_REQUESTS,
+            HTTPStatus.FORBIDDEN,
+        ):
+            return False
+
+        try:
+            wait_time = max(int(response.headers.get("Retry-After")), 1)
+        except (TypeError, ValueError):
+            wait_time = constants.RETRY_DELAY
+        logger.warning(
+            "zKB blocked our requests (HTTP %s), pausing for %s seconds: %s",
+            int(response.status_code),
+            wait_time,
+            response.text[:200],
+        )
+        # The timeout is required, the default of the cache is only 5 minutes
+        cache.set(
+            constants.RETRY_AFTER_KEY,
+            timezone.now() + timezone.timedelta(seconds=wait_time),
+            timeout=wait_time,
+        )
+        return True
+
+    @staticmethod
+    def save_next_sequence(sequence_id: int) -> None:
+        """Remember the sequence ID the next run has to continue with."""
+        cache.set(
+            constants.NEXT_SEQUENCE_KEY,
+            sequence_id,
+            timeout=constants.NEXT_SEQUENCE_LIFETIME,
+        )
 
     @classmethod
     def get_sequence(cls):
-        """Fetches and returns a sequence ID from ZKB endpoint.
+        """Returns the sequence ID to continue with.
 
-        Returns None if no sequence is received.
+        ZKB blocks IPs that poll sequence.json, so it is only fetched if there is
+        no saved position. Returns None if no sequence is received.
         """
+        next_sequence = cache.get(constants.NEXT_SEQUENCE_KEY)
+        if next_sequence is not None:
+            return next_sequence
+
         # Check rate limit before attempting to fetch
         if not cls._rate_limit():
             return None
         logger.debug("Trying to fetch sequence from zKB...")
 
+        # Log this request timestamp for rate limiting
+        cache.set(constants.LAST_REQUEST_KEY, timezone.now().isoformat())
         sequence = requests.get(
             app_settings.ZKILLBOARD_SEQUENCE_URL,
             timeout=constants.REQUESTS_TIMEOUT,
             headers={"User-Agent": USER_AGENT_TEXT},
         )
+
+        # Must run before parsing, a block has no sequence in its body
+        if cls._too_many_requests_delay(sequence):
+            return None
 
         # Attempt to parse the JSON response into a Sequence object
         try:
@@ -311,14 +335,7 @@ class KillmailBody(_KillmailBodyBase):
             logger.error("Error from ZKB R2Z2 Sequence:\n%s", sequence.text)
             return None
 
-        # Log this request timestamp for rate limiting
-        cache.set(constants.LAST_REQUEST_KEY, timezone.now().isoformat())
-
-        # Handle 429 Too Many Requests
-        if cls._too_many_requests_delay(sequence):
-            return None
-
-        # Check if the sequence is present in the parsed data
+        cls.save_next_sequence(data.sequence)
         logger.debug("Received sequence from zKB: %s", data.sequence)
         return data.sequence
 
@@ -346,7 +363,7 @@ class KillmailBody(_KillmailBodyBase):
             headers={"User-Agent": USER_AGENT_TEXT},
         )
 
-        # Handle 429 Too Many Requests and 404 Not Found
+        # Handle blocks (429, 403) and 404 Not Found
         if (
             KillmailBody._too_many_requests_delay(response)
             or response.status_code == HTTPStatus.NOT_FOUND
@@ -359,6 +376,9 @@ class KillmailBody(_KillmailBodyBase):
             return cls.model_validate(response.json())
         except (requests.JSONDecodeError, ValidationError):
             logger.error("Error from ZKB API:\n%s", response.text)
+            if response.status_code == HTTPStatus.OK:
+                # Skip the unreadable killmail, otherwise every run stops here
+                cls.save_next_sequence(sequence_id + 1)
             return None
 
     @classmethod
