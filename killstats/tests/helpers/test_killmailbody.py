@@ -14,16 +14,25 @@ from django.test import override_settings
 from django.utils import timezone
 
 # AA Killstats
-from killstats import __title__
-from killstats.constants import LAST_REQUEST_KEY, RETRY_AFTER_KEY
+from killstats import __title__, app_settings
+from killstats.constants import (
+    LAST_REQUEST_KEY,
+    NEXT_SEQUENCE_KEY,
+    RETRY_AFTER_KEY,
+    RETRY_DELAY,
+)
 from killstats.helpers.killmailbody import (
     KillboardException,
     KillmailBody,
     KillmailDoesNotExist,
 )
 from killstats.models import EveEntity
+from killstats.tasks import run_tracker_zkb
 from killstats.tests import AuthTestCase
 from killstats.tests.testdata.killstats import KillmailBodyFactory
+
+SEQUENCE_URL = app_settings.ZKILLBOARD_SEQUENCE_URL
+BLOCKED = {"error": "temporarily_blocked", "message": "Your IP has been blocked"}
 
 APP_SETTINGS_PATH = "killstats.app_settings"
 MODULE_PATH = "killstats.helpers.killmailbody"
@@ -33,6 +42,7 @@ CACHE_KEYS = [
     "esi:bucket:killmail",
     LAST_REQUEST_KEY,
     RETRY_AFTER_KEY,
+    NEXT_SEQUENCE_KEY,
     f"{__title__.upper()}_WORKER_SHUTDOWN",
     KillmailBody._storage_key(999999),
 ]
@@ -344,6 +354,7 @@ class TestKillmailHelper(AuthTestCase):
         rate_limited_response = Mock()
         rate_limited_response.status_code = HTTPStatus.TOO_MANY_REQUESTS
         rate_limited_response.headers = {"Retry-After": "5"}
+        rate_limited_response.text = "blocked"
 
         # Test Action
         result = KillmailBody._too_many_requests_delay(rate_limited_response)
@@ -351,3 +362,112 @@ class TestKillmailHelper(AuthTestCase):
         # Expected Result
         self.assertTrue(result)
         self.assertIsNotNone(cache.get(f"{__title__.upper()}_RETRY_AFTER"))
+
+
+class TestZkbBlock(AuthTestCase):
+    """zKB R2Z2 blocks and the saved position, with real HTTP responses."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        cache.delete_many(CACHE_KEYS)
+        self.addCleanup(cache.delete_many, CACHE_KEYS)
+        sleep = patch(MODULE_PATH + ".time.sleep")
+        self.mocked_sleep = sleep.start()
+        self.addCleanup(sleep.stop)
+
+    def _pause_seconds(self) -> float:
+        return (cache.get(RETRY_AFTER_KEY) - timezone.now()).total_seconds()
+
+    @pook.on
+    def test_should_not_request_again_while_blocked(self):
+        # Test Data
+        mock = pook.get(SEQUENCE_URL, reply=429, response_json=BLOCKED, persist=True)
+
+        # Test Action
+        with self.assertNoLogs("extensions.killstats", level="ERROR"):
+            for _ in range(3):
+                run_tracker_zkb()
+
+        # Expected Result
+        self.assertEqual(mock.calls, 1)
+        self.assertAlmostEqual(self._pause_seconds(), RETRY_DELAY, delta=10)
+        self.mocked_sleep.assert_not_called()
+
+    @pook.on
+    def test_should_pause_for_retry_after_header(self):
+        for status in (429, 403):
+            with self.subTest(status=status):
+                cache.delete_many(CACHE_KEYS)
+                pook.get(
+                    SEQUENCE_URL,
+                    reply=status,
+                    response_headers={"Retry-After": "1800"},
+                    response_json=BLOCKED,
+                )
+                self.assertIsNone(KillmailBody.get_sequence())
+                self.assertAlmostEqual(self._pause_seconds(), 1800, delta=10)
+
+    @pook.on
+    def test_should_keep_pause_longer_than_default_cache_timeout(self):
+        # Test Data
+        pook.get(SEQUENCE_URL, reply=429, response_json=BLOCKED)
+
+        # Test Action
+        with patch(MODULE_PATH + ".cache.set", wraps=cache.set) as mocked_set:
+            KillmailBody.get_sequence()
+
+        # Expected Result
+        self.assertEqual(mocked_set.call_args.args[0], RETRY_AFTER_KEY)
+        self.assertEqual(mocked_set.call_args.kwargs["timeout"], RETRY_DELAY)
+
+    @pook.on
+    def test_should_request_again_after_pause(self):
+        # Test Data
+        cache.set(RETRY_AFTER_KEY, timezone.now() - timedelta(seconds=1))
+        pook.get(SEQUENCE_URL, reply=200, response_json={"sequence": 500})
+
+        # Test Action & Expected Result
+        self.assertEqual(KillmailBody.get_sequence(), 500)
+
+    @pook.on
+    def test_should_continue_at_saved_position(self):
+        # Test Data
+        body = KillmailBodyFactory(sequence_id=500).model_dump_json()
+        self.addCleanup(
+            cache.delete,
+            KillmailBody._storage_key(
+                KillmailBody.model_validate_json(body).killmail_id
+            ),
+        )
+        sequence = pook.get(
+            SEQUENCE_URL, reply=200, response_json={"sequence": 500}, persist=True
+        )
+        pook.get(
+            app_settings.ZKILLBOARD_URL + "500.json", reply=200, response_body=body
+        )
+        edge = pook.get(
+            app_settings.ZKILLBOARD_URL + "501.json", reply=404, persist=True
+        )
+
+        # Test Action
+        run_tracker_zkb()
+        run_tracker_zkb()
+
+        # Expected Result
+        self.assertEqual(sequence.calls, 1)
+        self.assertEqual(edge.calls, 2)
+        self.assertEqual(cache.get(NEXT_SEQUENCE_KEY), 501)
+
+    @pook.on
+    def test_should_skip_only_readable_responses_without_killmail(self):
+        for status, expected in ((200, 501), (502, 500)):
+            with self.subTest(status=status):
+                cache.delete_many(CACHE_KEYS)
+                KillmailBody.save_next_sequence(500)
+                pook.get(
+                    app_settings.ZKILLBOARD_URL + "500.json",
+                    reply=status,
+                    response_json={"invalid": "data"},
+                )
+                self.assertIsNone(KillmailBody.create_from_sequence(500))
+                self.assertEqual(cache.get(NEXT_SEQUENCE_KEY), expected)

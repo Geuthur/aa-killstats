@@ -85,6 +85,7 @@ def run_tracker_zkb():
         # Increment the total killmail count and move to the next sequence ID
         total_killmails += 1
         sequence_id += 1
+        KillmailBody.save_next_sequence(sequence_id)
     logger.info(
         "Killboard runs completed. %s killmails received from zKB",
         total_killmails,
