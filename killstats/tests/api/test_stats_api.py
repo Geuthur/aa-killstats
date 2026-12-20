@@ -1,6 +1,7 @@
 """Unit tests for KillboardStatsApiEndpoints (V2)."""
 
 # Standard Library
+import warnings
 from datetime import datetime, timezone
 from http import HTTPStatus
 from unittest.mock import patch
@@ -180,6 +181,51 @@ class TestKillboardStatsApi(AuthTestCase):
         # Expected Result
         self.assertEqual(response_kills.status_code, HTTPStatus.OK)
         self.assertEqual(response_losses.status_code, HTTPStatus.OK)
+
+    def test_date_filters_should_use_utc_period_without_naive_datetime_warning(self):
+        # Test Data
+        corp_id = 98000014
+        corp_entity = EveEntityCorporationFactory(id=corp_id)
+        year_start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+        month_start = datetime(2026, 12, 1, tzinfo=timezone.utc)
+        month_end = datetime(2026, 12, 31, 23, 59, 59, tzinfo=timezone.utc)
+        before_month = datetime(2026, 11, 30, 23, 59, 59, tzinfo=timezone.utc)
+        next_year = datetime(2027, 1, 1, tzinfo=timezone.utc)
+        kms = {
+            date: KillmailFactory(killmail_date=date, victim_corporation_id=corp_id)
+            for date in (year_start, before_month, month_start, month_end, next_year)
+        }
+        for km in kms.values():
+            AttackerFactory(killmail=km, corporation=corp_entity)
+        periods = {
+            "year=2026&month=12": (month_start, month_end),
+            "year=2026": (year_start, before_month, month_start, month_end),
+        }
+
+        for query, dates in periods.items():
+            for mode in ("all", "kills", "losses"):
+                with self.subTest(query=query, mode=mode):
+                    # The test client gives every URL the same cache key
+                    cache.clear()
+
+                    # Test Action
+                    with warnings.catch_warnings(record=True) as caught:
+                        warnings.simplefilter("always")
+                        response = self.client.get(
+                            f"/killmails/corporation/{corp_id}/?{query}&mode={mode}",
+                            user=self.user,
+                        )
+
+                    # Expected Result
+                    self.assertEqual(response.status_code, HTTPStatus.OK)
+                    self.assertCountEqual(
+                        [km["killmail_id"] for km in response.json()["killmails"]],
+                        [kms[date].killmail_id for date in dates],
+                    )
+                    self.assertEqual(
+                        [str(w.message) for w in caught if "naive" in str(w.message)],
+                        [],
+                    )
 
     def test_get_hall_endpoint_should_return_500_without_exception_text(self):
         # Test Data

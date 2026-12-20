@@ -31,6 +31,7 @@ Section Order:
 ### Fixed
 
 - Killboard: failed requests show an error with a button to try again instead of empty areas or "No killmails found."
+- Killboard: month and year filter use EVE time (UTC), no more `RuntimeWarning` about naive datetimes
 
 ## [5.2.0] - 2026-12-20
 
