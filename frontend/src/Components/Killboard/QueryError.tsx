@@ -1,5 +1,5 @@
 // Third Party
-import { Alert, Button } from 'react-bootstrap';
+import { TriangleAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 export interface QueryErrorProps {
@@ -12,11 +12,17 @@ export default function QueryError({ error, onRetry }: QueryErrorProps) {
     const { t } = useTranslation();
 
     return (
-        <Alert variant="danger" className="d-flex flex-wrap align-items-center justify-content-between gap-3 m-0">
-            <span>{error.message || t('Failed to load the data.')}</span>
-            <Button size="sm" variant="outline-light" onClick={onRetry}>
+        <div
+            role="alert"
+            className="aa-panel-lg d-flex flex-wrap align-items-center justify-content-between gap-3"
+        >
+            <span className="d-flex align-items-center gap-2">
+                <TriangleAlert size="18" className="text-danger flex-shrink-0" aria-hidden="true" />
+                {error.message || t('Failed to load the data.')}
+            </span>
+            <button type="button" className="ks-banner-btn" onClick={onRetry}>
                 {t('Try again')}
-            </Button>
-        </Alert>
+            </button>
+        </div>
     );
 }
