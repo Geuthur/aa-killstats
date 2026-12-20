@@ -28,6 +28,10 @@ Section Order:
 
 <!-- Your changes go here -->
 
+### Fixed
+
+- Killboard: failed requests show an error with a button to try again instead of empty areas or "No killmails found."
+
 ## [5.2.0] - 2026-12-20
 
 ### Fixed

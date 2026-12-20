@@ -6,6 +6,7 @@ import { FetchingLoader, useUserData } from "aa-geuthur-react";
 import { useTranslation } from "react-i18next";
 
 // AA Killstats
+import QueryError from "@/Components/Killboard/QueryError";
 import KillboardSection from "@/Components/Sections/KillboardSection";
 import { AppName } from "@/constants";
 
@@ -18,7 +19,12 @@ export function KillboardPage() {
             ? document.getElementById(`${AppName}-root`)
             : null;
 
-    const { data: userData, isLoading: isLoadingUser } = useUserData();
+    const {
+        data: userData,
+        isLoading: isLoadingUser,
+        error: userError,
+        refetch: refetchUser,
+    } = useUserData();
 
     let entityType: "corporation" | "alliance" | "character" = "corporation";
     if (
@@ -77,6 +83,10 @@ export function KillboardPage() {
                 <FetchingLoader message={t("Loading user data...")} />
             </div>
         );
+    }
+
+    if (!entityId && userError) {
+        return <QueryError error={userError} onRetry={() => void refetchUser()} />;
     }
 
     return (

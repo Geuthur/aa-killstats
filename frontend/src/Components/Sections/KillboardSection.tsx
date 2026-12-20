@@ -19,6 +19,7 @@ import KillboardFilterBar from '@/Components/Killboard/KillboardFilterBar';
 import KillboardHallOfFame from '@/Components/Killboard/KillboardHallOfFame';
 import KillboardStats from '@/Components/Killboard/KillboardStats';
 import KillboardTable from '@/Components/Killboard/KillboardTable';
+import QueryError from '@/Components/Killboard/QueryError';
 import TopPilotsSection from '@/Components/Sections/TopPilotsSection';
 
 // Styles
@@ -60,12 +61,22 @@ export default function KillboardSection({ entityType, entityId }: KillboardSect
     const [pageSize, setPageSize] = useState(25);
     const { openModal } = useModalQueryState();
 
-    const { data: summaryData, isLoading: isLoadingSummary } = useQuery({
+    const {
+        data: summaryData,
+        isLoading: isLoadingSummary,
+        error: summaryError,
+        refetch: refetchSummary,
+    } = useQuery({
         queryKey: killboardQueryKeys.combatSummary(year, month, entityType, entityId),
         queryFn: () => fetchCombatSummary(year, month, entityType, entityId),
     });
 
-    const { data: hallData, isLoading: isLoadingHall } = useQuery({
+    const {
+        data: hallData,
+        isLoading: isLoadingHall,
+        error: hallError,
+        refetch: refetchHall,
+    } = useQuery({
         queryKey: killboardQueryKeys.hallStats(year, month, entityType, entityId),
         queryFn: () => fetchHallStats(year, month, entityType, entityId),
     });
@@ -75,6 +86,8 @@ export default function KillboardSection({ entityType, entityId }: KillboardSect
         isLoading: isLoadingKillmails,
         isFetching: isFetchingKillmails,
         isPlaceholderData: isKeepingOldKillmails,
+        error: killmailsError,
+        refetch: refetchKillmails,
     } = useQuery({
         queryKey: killboardQueryKeys.killmails(year, month, entityType, entityId, killmailMode, page, pageSize),
         queryFn: () => fetchKillmails(year, month, entityType, entityId, killmailMode, page, pageSize),
@@ -93,7 +106,11 @@ export default function KillboardSection({ entityType, entityId }: KillboardSect
                 onMonthChange={(newMonth) => { setMonth(newMonth); setPage(1); }}
             />
 
-            <KillboardStats data={summaryData} isLoading={isLoadingSummary} />
+            {summaryError && !summaryData ? (
+                <QueryError error={summaryError} onRetry={() => void refetchSummary()} />
+            ) : (
+                <KillboardStats data={summaryData} isLoading={isLoadingSummary} />
+            )}
 
             {/* Banner with button to open Top 10 Modal */}
             <div className="aa-panel-lg ks-banner">
@@ -119,7 +136,11 @@ export default function KillboardSection({ entityType, entityId }: KillboardSect
                 </button>
             </div>
 
-            <KillboardHallOfFame data={hallData} isLoading={isLoadingHall} />
+            {hallError && !hallData ? (
+                <QueryError error={hallError} onRetry={() => void refetchHall()} />
+            ) : (
+                <KillboardHallOfFame data={hallData} isLoading={isLoadingHall} />
+            )}
 
             {/* Killmail Log Table */}
             <div className={styles['killmail-log-container']}>
@@ -159,16 +180,20 @@ export default function KillboardSection({ entityType, entityId }: KillboardSect
                     </div>
                 </div>
 
-                <KillboardTable
-                    data={killmailsData?.killmails ?? []}
-                    total={killmailsData?.total ?? 0}
-                    page={page}
-                    pageSize={pageSize}
-                    onPageChange={setPage}
-                    onPageSizeChange={(newSize) => { setPageSize(newSize); setPage(1); }}
-                    isLoading={isLoadingKillmails || isKeepingOldKillmails}
-                    isFetching={isFetchingKillmails}
-                />
+                {killmailsError && !killmailsData ? (
+                    <QueryError error={killmailsError} onRetry={() => void refetchKillmails()} />
+                ) : (
+                    <KillboardTable
+                        data={killmailsData?.killmails ?? []}
+                        total={killmailsData?.total ?? 0}
+                        page={page}
+                        pageSize={pageSize}
+                        onPageChange={setPage}
+                        onPageSizeChange={(newSize) => { setPageSize(newSize); setPage(1); }}
+                        isLoading={isLoadingKillmails || isKeepingOldKillmails}
+                        isFetching={isFetchingKillmails}
+                    />
+                )}
             </div>
 
             <TopPilotsSection

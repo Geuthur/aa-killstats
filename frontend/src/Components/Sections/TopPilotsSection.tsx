@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 // AA Killstats
 import { fetchTopAttackers, fetchTopVictims, killboardQueryKeys } from '@/Api/calls/killboard';
 import type { TopPilotSchema } from '@/Api/schema';
+import QueryError from '@/Components/Killboard/QueryError';
 
 // Styles
 import styles from '@/Components/Sections/TopPilotSection.module.css';
@@ -38,15 +39,28 @@ function PilotList({
     title,
     isVictims,
     isLoading,
+    error,
+    onRetry,
 }: {
     pilots?: TopPilotSchema[];
     title: string;
     isVictims: boolean;
     isLoading: boolean;
+    error: Error | null;
+    onRetry: () => void;
 }) {
     const { t } = useTranslation();
 
     if (isLoading) return <PilotCard title={title} />;
+
+    if (error && !pilots) {
+        return (
+            <div className={styles['ks-inner-panel']}>
+                <h3 className={styles['ks-pilot-panel-title']}>{title}</h3>
+                <QueryError error={error} onRetry={onRetry} />
+            </div>
+        );
+    }
 
     if (!pilots?.length) {
         return (
@@ -128,13 +142,23 @@ export function TopPilotsSection({
 
     const shouldFetch = asModal ? isModalOpen : true;
 
-    const { data: attackersData, isLoading: isLoadingAttackers } = useQuery({
+    const {
+        data: attackersData,
+        isLoading: isLoadingAttackers,
+        error: attackersError,
+        refetch: refetchAttackers,
+    } = useQuery({
         queryKey: killboardQueryKeys.topAttackers(year, month, entityType, entityId),
         queryFn: () => fetchTopAttackers(year, month, entityType, entityId),
         enabled: shouldFetch,
     });
 
-    const { data: victimsData, isLoading: isLoadingVictims } = useQuery({
+    const {
+        data: victimsData,
+        isLoading: isLoadingVictims,
+        error: victimsError,
+        refetch: refetchVictims,
+    } = useQuery({
         queryKey: killboardQueryKeys.topVictims(year, month, entityType, entityId),
         queryFn: () => fetchTopVictims(year, month, entityType, entityId),
         enabled: shouldFetch,
@@ -147,12 +171,16 @@ export function TopPilotsSection({
                 title={t('Top 10 Attackers')}
                 isVictims={false}
                 isLoading={isLoadingAttackers}
+                error={attackersError}
+                onRetry={() => void refetchAttackers()}
             />
             <PilotList
                 pilots={victimsData?.pilots}
                 title={t('Top 10 Victims')}
                 isVictims={true}
                 isLoading={isLoadingVictims}
+                error={victimsError}
+                onRetry={() => void refetchVictims()}
             />
         </div>
     );

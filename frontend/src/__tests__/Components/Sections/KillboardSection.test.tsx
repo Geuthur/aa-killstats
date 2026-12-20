@@ -3,24 +3,31 @@ import { MemoryRouter } from 'react-router-dom';
 
 // Third Party
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { describe, expect, it, vi } from 'vitest';
 
 // AA Killstats
-import { fetchKillmails } from '@/Api/calls/killboard';
+import {
+    fetchCombatSummary,
+    fetchHallStats,
+    fetchKillmails,
+    fetchTopAttackers,
+    fetchTopVictims,
+} from '@/Api/calls/killboard';
 import KillboardSection from '@/Components/Sections/KillboardSection';
+import TopPilotsSection from '@/Components/Sections/TopPilotsSection';
 
 vi.mock('@/Api/calls/killboard', async (importOriginal) => {
     const pending = () => new Promise(() => undefined);
     return {
         ...await importOriginal<typeof import('@/Api/calls/killboard')>(),
         fetchKillmails: vi.fn(),
-        fetchCombatSummary: pending,
-        fetchHallStats: pending,
-        fetchTopAttackers: pending,
-        fetchTopVictims: pending,
+        fetchCombatSummary: vi.fn(pending),
+        fetchHallStats: vi.fn(pending),
+        fetchTopAttackers: vi.fn(pending),
+        fetchTopVictims: vi.fn(pending),
     };
 });
 
@@ -73,5 +80,54 @@ describe('KillboardSection', () => {
         await screen.findByText('New Page Victim');
         expect(screen.queryByText('Old Page Victim')).toBeNull();
         expect(container.querySelector('.opacity-50')).toBeNull();
+    });
+
+    it('shows the error of a failed request and loads the data again on demand', async () => {
+        const user = userEvent.setup();
+        vi.mocked(fetchCombatSummary).mockRejectedValueOnce(new Error('Failed to load summary'));
+        vi.mocked(fetchHallStats).mockRejectedValueOnce(new Error('Failed to load hall'));
+        // The query of the killmails retries once
+        vi.mocked(fetchKillmails)
+            .mockRejectedValueOnce(new Error('Failed to load killmails'))
+            .mockRejectedValueOnce(new Error('Failed to load killmails'))
+            .mockResolvedValueOnce(makePage('Loaded Victim') as never);
+
+        render(
+            <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false, retryDelay: 0 } } })}>
+                <NuqsTestingAdapter>
+                    <MemoryRouter>
+                        <KillboardSection entityType="alliance" entityId={1} />
+                    </MemoryRouter>
+                </NuqsTestingAdapter>
+            </QueryClientProvider>,
+        );
+
+        await screen.findByText('Failed to load summary');
+        await screen.findByText('Failed to load hall');
+        const alert = (await screen.findByText('Failed to load killmails')).closest('[role="alert"]') as HTMLElement;
+        expect(screen.queryByText('No killmails found.')).toBeNull();
+
+        await user.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+        await screen.findByText('Loaded Victim');
+        expect(screen.queryByText('Failed to load killmails')).toBeNull();
+    });
+
+    it('shows a failed request of the top pilots in its own list', async () => {
+        vi.mocked(fetchTopAttackers).mockRejectedValueOnce(new Error('Failed to load top attackers'));
+        vi.mocked(fetchTopVictims).mockResolvedValueOnce({ pilots: [] } as never);
+
+        render(
+            <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+                <NuqsTestingAdapter>
+                    <MemoryRouter>
+                        <TopPilotsSection year="all" month="all" entityType="alliance" entityId={1} asModal={false} />
+                    </MemoryRouter>
+                </NuqsTestingAdapter>
+            </QueryClientProvider>,
+        );
+
+        await screen.findByText('Failed to load top attackers');
+        expect(await screen.findAllByText('No data available.')).toHaveLength(1);
     });
 });
