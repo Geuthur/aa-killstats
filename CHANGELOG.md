@@ -28,6 +28,8 @@ Section Order:
 
 <!-- Your changes go here -->
 
+## [5.2.1] - 2026-12-20
+
 ### Fixed
 
 - Killboard: failed requests show an error with a button to try again instead of empty areas or "No killmails found."
@@ -803,4 +805,5 @@ As of August 2025 zKB redis has changed their request limitations [see here](htt
 [5.1.0]: https://github.com/Geuthur/aa-killstats/compare/v5.0.0...v5.1.0 "v5.1.0"
 [5.1.1]: https://github.com/Geuthur/aa-killstats/compare/v5.1.0...v5.1.1 "v5.1.1"
 [5.2.0]: https://github.com/Geuthur/aa-killstats/compare/v5.1.1...v5.2.0 "v5.2.0"
-[in development]: https://github.com/Geuthur/aa-killstats/compare/v5.2.0...HEAD "In Development"
+[5.2.1]: https://github.com/Geuthur/aa-killstats/compare/v5.2.0...v5.2.1 "v5.2.1"
+[in development]: https://github.com/Geuthur/aa-killstats/compare/v5.2.1...HEAD "In Development"
