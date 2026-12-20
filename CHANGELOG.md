@@ -28,9 +28,15 @@ Section Order:
 
 <!-- Your changes go here -->
 
+## [5.2.0] - 2026-12-20
+
 ### Fixed
 
-- [FIX] Weblate project slug in `.make/config.ini` is `allianceauth` (was `alliance-auth`), so `Report-Msgid-Bugs-To` in the translation files points to the right Weblate page
+- Weblate project slug in `.make/config.ini` is `allianceauth` (was `alliance-auth`), so `Report-Msgid-Bugs-To` in the translation files points to the right Weblate page
+
+### Changed
+
+- Frontend: aa-geuthur-react 2.0.1, the language files are revalidated on every page load, so new translations show up without a hard reload
 
 ## [5.1.1] - 2026-12-12
 
@@ -787,4 +793,5 @@ As of August 2025 zKB redis has changed their request limitations [see here](htt
 [5.0.0]: https://github.com/Geuthur/aa-killstats/compare/v4.0.1...v5.0.0 "v5.0.0"
 [5.1.0]: https://github.com/Geuthur/aa-killstats/compare/v5.0.0...v5.1.0 "v5.1.0"
 [5.1.1]: https://github.com/Geuthur/aa-killstats/compare/v5.1.0...v5.1.1 "v5.1.1"
-[in development]: https://github.com/Geuthur/aa-killstats/compare/v5.1.1...HEAD "In Development"
+[5.2.0]: https://github.com/Geuthur/aa-killstats/compare/v5.1.1...v5.2.0 "v5.2.0"
+[in development]: https://github.com/Geuthur/aa-killstats/compare/v5.2.0...HEAD "In Development"
