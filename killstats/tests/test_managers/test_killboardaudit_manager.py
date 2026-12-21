@@ -1,6 +1,6 @@
 """Unit tests for CorporationsAuditManager and AlliancesAuditManager."""
 
-# Third Party
+# Alliance Auth (External Libs)
 from evesde_factory.allianceauth import (
     EveAllianceInfoFactory,
     EveCharacterFactory,

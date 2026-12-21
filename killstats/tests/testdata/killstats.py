@@ -5,12 +5,15 @@ Modeled after evesde_factory and aa-beltradar conventions.
 
 # Standard Library
 import secrets
-from datetime import datetime, timezone
-from typing import Generic, TypeVar
+from datetime import UTC, datetime
+from typing import TypeVar
 
 # Third Party
 import factory
 import factory.fuzzy
+from pydantic import BaseModel
+
+# Alliance Auth (External Libs)
 from evesde_factory.allianceauth import (
     BaseMetaFactory,
     EveAllianceInfoFactory,
@@ -20,7 +23,6 @@ from evesde_factory.allianceauth import (
 )
 from evesde_factory.eve_sde import ItemTypeFactory
 from evesde_factory.utils import add_character_to_user
-from pydantic import BaseModel
 
 # AA Killstats
 # AA Killstats Helpers / Pydantic Models
@@ -67,7 +69,7 @@ class BaseDjangoModelFactory(factory.django.DjangoModelFactory):
         return cls.to_model(**kwargs)
 
 
-class BasePydanticFactory(factory.Factory, Generic[T_Pydantic]):
+class BasePydanticFactory[T_Pydantic: BaseModel](factory.Factory):
     """Base factory for Pydantic models providing model instance and serialization helpers."""
 
     @classmethod
@@ -172,7 +174,7 @@ class KillmailFactory(BaseDjangoModelFactory, metaclass=BaseMetaFactory[Killmail
         django_get_or_create = ("killmail_id",)
 
     killmail_id = factory.Sequence(lambda n: 138000000 + n)
-    killmail_date = factory.LazyFunction(lambda: datetime.now(timezone.utc))
+    killmail_date = factory.LazyFunction(lambda: datetime.now(UTC))
     victim = factory.SubFactory(EveEntityCharacterFactory)
     victim_ship = factory.SubFactory(ItemTypeFactory)
     victim_corporation_id = factory.Sequence(lambda n: 98000000 + n)
@@ -318,7 +320,7 @@ class esiKillmailFactory(
         model = esiKillmail
 
     killmail_id = factory.Sequence(lambda n: 138000000 + n)
-    killmail_time = factory.LazyFunction(lambda: datetime.now(timezone.utc))
+    killmail_time = factory.LazyFunction(lambda: datetime.now(UTC))
     solar_system_id = 30000142
     victim = factory.SubFactory(KillmailVictimFactory)
 
@@ -381,7 +383,7 @@ class zKBWebKillmailFactory(
         model = zKBWebKillmail
 
     killmail_id = factory.Sequence(lambda n: 138000000 + n)
-    killmail_time = factory.LazyFunction(lambda: datetime.now(timezone.utc))
+    killmail_time = factory.LazyFunction(lambda: datetime.now(UTC))
     solar_system_id = 30000142
     victim = factory.SubFactory(KillmailVictimFactory)
     zkb = factory.SubFactory(zKBKillmailFactory)

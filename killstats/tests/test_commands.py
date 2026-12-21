@@ -2,7 +2,11 @@
 from io import StringIO
 from unittest.mock import Mock, patch
 
-# Third Party
+# Django
+from django.core.cache import cache
+from django.core.management import call_command
+
+# Alliance Auth (External Libs)
 # Alliance Auth (Factories)
 from evesde_factory.allianceauth import (
     EveAllianceInfoFactory,
@@ -10,10 +14,6 @@ from evesde_factory.allianceauth import (
     EveCorporationInfoFactory,
 )
 from evesde_factory.eve_sde import SolarSystemFactory
-
-# Django
-from django.core.cache import cache
-from django.core.management import call_command
 
 # AA Killstats
 from killstats.models.general import EveEntity

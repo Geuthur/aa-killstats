@@ -1,7 +1,7 @@
 """Unit tests for KillboardApiEndpoints (V2)."""
 
 # Standard Library
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from http import HTTPStatus
 
 # Third Party
@@ -40,7 +40,7 @@ class TestKillboardApi(AuthTestCase):
         # Test Data
         corp_id = 98000001
         corp_entity = EveEntityCorporationFactory(id=corp_id)
-        test_date = datetime(2026, 9, 15, 12, 0, 0, tzinfo=timezone.utc)
+        test_date = datetime(2026, 9, 15, 12, 0, 0, tzinfo=UTC)
         km = KillmailFactory(
             killmail_date=test_date,
             victim_corporation_id=corp_id,
@@ -69,7 +69,7 @@ class TestKillboardApi(AuthTestCase):
         # Test Data
         corp_id = 98000002
         corp_entity = EveEntityCorporationFactory(id=corp_id)
-        test_date = datetime(2026, 9, 15, 12, 0, 0, tzinfo=timezone.utc)
+        test_date = datetime(2026, 9, 15, 12, 0, 0, tzinfo=UTC)
         km = KillmailFactory(
             killmail_date=test_date,
             victim_total_value=10000000,
@@ -101,7 +101,7 @@ class TestKillboardApi(AuthTestCase):
         corp_entity = EveEntityCorporationFactory(id=corp_id)
         pilot_a = EveEntityCharacterFactory(name="Pilot A")
         pilot_b = EveEntityCharacterFactory(name="Pilot B")
-        test_date = datetime(2026, 9, 15, 12, 0, 0, tzinfo=timezone.utc)
+        test_date = datetime(2026, 9, 15, 12, 0, 0, tzinfo=UTC)
         km_1 = KillmailFactory(killmail_date=test_date, victim_total_value=1000)
         km_2 = KillmailFactory(killmail_date=test_date, victim_total_value=2000)
         AttackerFactory(killmail=km_1, corporation=corp_entity, character=pilot_a)
@@ -127,7 +127,7 @@ class TestKillboardApi(AuthTestCase):
     def test_get_top_victims_api_should_return_top_victims(self):
         # Test Data
         corp_id = 98000003
-        test_date = datetime(2026, 9, 15, 12, 0, 0, tzinfo=timezone.utc)
+        test_date = datetime(2026, 9, 15, 12, 0, 0, tzinfo=UTC)
         KillmailFactory(
             killmail_date=test_date,
             victim_corporation_id=corp_id,

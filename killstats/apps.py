@@ -16,6 +16,6 @@ class KillstatsConfig(AppConfig):
     verbose_name = f"Killstats v{__version__}"
 
     def ready(self) -> None:
-        # AA Killstats
         # pylint: disable=import-outside-toplevel
+        # AA Killstats
         import killstats.signals  # pylint: disable=unused-import

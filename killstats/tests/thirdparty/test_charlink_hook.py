@@ -4,7 +4,7 @@ import sys
 from types import ModuleType, SimpleNamespace
 from unittest.mock import patch
 
-# Third Party
+# Alliance Auth (External Libs)
 from evesde_factory.allianceauth import UserFactory
 
 # AA Killstats
