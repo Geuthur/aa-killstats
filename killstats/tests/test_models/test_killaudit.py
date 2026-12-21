@@ -1,7 +1,7 @@
 """Unit tests for CorporationsAudit and AlliancesAudit models."""
 
 # Standard Library
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from unittest.mock import Mock
 
 # AA Killstats
@@ -125,7 +125,7 @@ class TestKillstatsAuditModel(AuthTestCase):
     def test_last_missing_check_field_handling(self):
         # Test Data
         audit = self.audit1
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
 
         # Test Action
         audit.last_missing_check = now

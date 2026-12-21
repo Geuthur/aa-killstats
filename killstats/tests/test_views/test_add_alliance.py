@@ -2,13 +2,6 @@
 from http import HTTPStatus
 from unittest.mock import Mock, patch
 
-# Third Party
-from evesde_factory.allianceauth import (
-    EveAllianceInfoFactory,
-    EveCharacterFactory,
-    EveCorporationInfoFactory,
-)
-
 # Django
 from django.test import override_settings
 from django.urls import reverse
@@ -16,6 +9,13 @@ from django.urls import reverse
 # Alliance Auth
 from allianceauth.eveonline.models import (
     EveAllianceInfo,
+)
+
+# Alliance Auth (External Libs)
+from evesde_factory.allianceauth import (
+    EveAllianceInfoFactory,
+    EveCharacterFactory,
+    EveCorporationInfoFactory,
 )
 
 # AA Killstats

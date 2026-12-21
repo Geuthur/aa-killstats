@@ -22,7 +22,6 @@ from killstats.managers.killboardaudit_manager import (
 
 
 class CorporationsAudit(models.Model):
-
     corporation = models.OneToOneField(
         EveCorporationInfo,
         on_delete=models.CASCADE,
@@ -58,7 +57,6 @@ class CorporationsAudit(models.Model):
 
 
 class AlliancesAudit(models.Model):
-
     alliance = models.OneToOneField(
         EveAllianceInfo,
         on_delete=models.CASCADE,

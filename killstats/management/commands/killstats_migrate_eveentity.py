@@ -12,8 +12,8 @@ class Command(BaseCommand):
     # pylint: disable=unused-argument
     def handle(self, *args, **options):
         try:
-            # Third Party
             # pylint: disable=import-outside-toplevel
+            # Third Party
             from eveuniverse.models import EveEntity as OldEveEntity
         except ImportError:
             logger.error(

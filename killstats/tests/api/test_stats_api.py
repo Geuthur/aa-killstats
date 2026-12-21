@@ -2,7 +2,7 @@
 
 # Standard Library
 import warnings
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from http import HTTPStatus
 from unittest.mock import patch
 
@@ -42,7 +42,7 @@ class TestKillboardStatsApi(AuthTestCase):
         # Test Data
         corp_id = 98000011
         corp_entity = EveEntityCorporationFactory(id=corp_id)
-        test_date = datetime(2026, 9, 15, 12, 0, 0, tzinfo=timezone.utc)
+        test_date = datetime(2026, 9, 15, 12, 0, 0, tzinfo=UTC)
         km = KillmailFactory(
             killmail_date=test_date,
             victim_corporation_id=corp_id,
@@ -70,8 +70,8 @@ class TestKillboardStatsApi(AuthTestCase):
         # Test Data
         corp_id = 98000013
         corp_entity = EveEntityCorporationFactory(id=corp_id)
-        in_period = datetime(2026, 9, 15, 12, 0, 0, tzinfo=timezone.utc)
-        out_of_period = datetime(2026, 8, 15, 12, 0, 0, tzinfo=timezone.utc)
+        in_period = datetime(2026, 9, 15, 12, 0, 0, tzinfo=UTC)
+        out_of_period = datetime(2026, 8, 15, 12, 0, 0, tzinfo=UTC)
         km_small = KillmailFactory(killmail_date=in_period, victim_total_value=100)
         km_big = KillmailFactory(killmail_date=in_period, victim_total_value=900)
         km_old = KillmailFactory(killmail_date=out_of_period, victim_total_value=5000)
@@ -98,7 +98,7 @@ class TestKillboardStatsApi(AuthTestCase):
         # Test Data
         corp_id = 98000012
         corp_entity = EveEntityCorporationFactory(id=corp_id)
-        test_date = datetime(2026, 9, 15, 12, 0, 0, tzinfo=timezone.utc)
+        test_date = datetime(2026, 9, 15, 12, 0, 0, tzinfo=UTC)
         km = KillmailFactory(
             killmail_date=test_date,
             victim_corporation_id=corp_id,
@@ -128,7 +128,7 @@ class TestKillboardStatsApi(AuthTestCase):
         # Test Data
         corp_id = 98000014
         corp_entity = EveEntityCorporationFactory(id=corp_id)
-        test_date = datetime(2026, 9, 15, 12, 0, 0, tzinfo=timezone.utc)
+        test_date = datetime(2026, 9, 15, 12, 0, 0, tzinfo=UTC)
         for i in range(5):
             km = KillmailFactory(
                 killmail_id=500000 + i,
@@ -155,7 +155,7 @@ class TestKillboardStatsApi(AuthTestCase):
         # Test Data
         corp_id = 98000013
         corp_entity = EveEntityCorporationFactory(id=corp_id)
-        test_date = datetime(2026, 9, 15, 12, 0, 0, tzinfo=timezone.utc)
+        test_date = datetime(2026, 9, 15, 12, 0, 0, tzinfo=UTC)
         km = KillmailFactory(
             killmail_date=test_date,
             victim_corporation_id=corp_id,
@@ -186,11 +186,11 @@ class TestKillboardStatsApi(AuthTestCase):
         # Test Data
         corp_id = 98000014
         corp_entity = EveEntityCorporationFactory(id=corp_id)
-        year_start = datetime(2026, 1, 1, tzinfo=timezone.utc)
-        month_start = datetime(2026, 12, 1, tzinfo=timezone.utc)
-        month_end = datetime(2026, 12, 31, 23, 59, 59, tzinfo=timezone.utc)
-        before_month = datetime(2026, 11, 30, 23, 59, 59, tzinfo=timezone.utc)
-        next_year = datetime(2027, 1, 1, tzinfo=timezone.utc)
+        year_start = datetime(2026, 1, 1, tzinfo=UTC)
+        month_start = datetime(2026, 12, 1, tzinfo=UTC)
+        month_end = datetime(2026, 12, 31, 23, 59, 59, tzinfo=UTC)
+        before_month = datetime(2026, 11, 30, 23, 59, 59, tzinfo=UTC)
+        next_year = datetime(2027, 1, 1, tzinfo=UTC)
         kms = {
             date: KillmailFactory(killmail_date=date, victim_corporation_id=corp_id)
             for date in (year_start, before_month, month_start, month_end, next_year)

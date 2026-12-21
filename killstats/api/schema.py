@@ -1,5 +1,5 @@
 # Standard Library
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Literal
 
 # Third Party
@@ -143,12 +143,12 @@ class DateRangeFilter(FilterSchema):
     def get_date_range(self) -> tuple[datetime | None, datetime | None]:
         """Return (start_datetime, end_datetime) in UTC (EVE time) for index-backed range queries."""
         if self.year and self.year > 0 and self.month and self.month > 0:
-            start = datetime(self.year, self.month, 1, tzinfo=timezone.utc)
+            start = datetime(self.year, self.month, 1, tzinfo=UTC)
             end = start + relativedelta(months=1)
             return start, end
         if self.year and self.year > 0:
-            start = datetime(self.year, 1, 1, tzinfo=timezone.utc)
-            end = datetime(self.year + 1, 1, 1, tzinfo=timezone.utc)
+            start = datetime(self.year, 1, 1, tzinfo=UTC)
+            end = datetime(self.year + 1, 1, 1, tzinfo=UTC)
             return start, end
         return None, None
 

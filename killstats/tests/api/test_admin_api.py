@@ -2,14 +2,17 @@
 
 # Third Party
 # EVE SDE & Alliance Auth Factories
+# Third Party
+# Django Ninja
+# Third Party
+from ninja.testing import TestClient
+
+# Alliance Auth (External Libs)
 from evesde_factory.allianceauth import (
     EveAllianceInfoFactory,
     EveCharacterFactory,
     EveCorporationInfoFactory,
 )
-
-# Django Ninja
-from ninja.testing import TestClient
 
 # AA Killstats
 from killstats.api import api

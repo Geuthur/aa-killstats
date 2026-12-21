@@ -370,7 +370,6 @@ class KillmailManager(models.Manager["KillmailContext"]):
                     )
                     break
                 for zkb_mail in zkb_mails:
-
                     killmails.append(zKBWebKillmail.model_validate(zkb_mail))
             except (ValidationError, requests.RequestException) as exc:
                 _log_check_missing_error(page, exc)
@@ -395,8 +394,8 @@ class KillmailManager(models.Manager["KillmailContext"]):
 
     def create_from_killmail(self, killmail_body: KillmailBody):
         """create a new EveKillmail from a Killmail object and returns it"""
-        # AA Killstats
         # pylint: disable=import-outside-toplevel
+        # AA Killstats
         from killstats.models.killboard import Killmail
 
         with transaction.atomic():

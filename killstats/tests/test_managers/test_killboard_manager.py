@@ -7,6 +7,8 @@ from unittest.mock import patch
 # Third Party
 import pook
 import requests
+
+# Alliance Auth (External Libs)
 from evesde_factory.eve_sde import ItemCategoryFactory, ItemTypeFactory
 
 # AA Killstats

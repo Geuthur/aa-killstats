@@ -8,7 +8,6 @@ from unittest.mock import MagicMock, patch
 import pook
 from aiopenapi3 import RequestError
 from celery.exceptions import Retry
-from evesde_factory.eve_sde import ItemTypeFactory
 
 # Django
 from django.core.cache import cache
@@ -22,6 +21,9 @@ from esi.exceptions import (
     HTTPClientError,
     HTTPServerError,
 )
+
+# Alliance Auth (External Libs)
+from evesde_factory.eve_sde import ItemTypeFactory
 
 # AA Killstats
 from killstats import tasks
