@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AA Killstats\n"
 "Report-Msgid-Bugs-To: https://weblate.geuthur.de/projects/allianceauth/aa-killstats/\n"
-"POT-Creation-Date: 2026-12-20 20:54+0100\n"
+"POT-Creation-Date: 2026-12-27 19:10+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -74,7 +74,7 @@ msgstr ""
 msgid "Unknown"
 msgstr ""
 
-#: killstats/models/killstatsaudit.py:33 killstats/models/killstatsaudit.py:69
+#: killstats/models/killstatsaudit.py:32 killstats/models/killstatsaudit.py:67
 msgid "last missing check"
 msgstr ""
 
