@@ -28,12 +28,14 @@ Section Order:
 
 <!-- Your changes go here -->
 
+## [5.2.3] - 2026-12-27
+
 ### Changed
 
-- [CHANGE] ESI compatibility date raised to `2026-11-19`, `make update-compatibility-date` is available as in the other apps
-- [CHANGE] The translation scanner strips TypeScript with Vite; the unmaintained `i18next-scanner-typescript` is removed
-- [CHANGE] CI: pull requests test the required combinations and Python 3.14 (6 jobs instead of 17); all combinations, Alliance Auth 6 and the migration check run weekly, by hand and in release pull requests
-- [CHANGE] Ruff replaces flake8, isort, black, pyupgrade, yesqa, black-disable-checker, pygrep-hooks and the pre-commit hooks `check-ast`, `debug-statements` and `check-builtin-literals`; `.flake8` and `.isort.cfg` move to `.ruff.toml`; pylint runs on all CPU cores (`--jobs=0`)
+- ESI compatibility date raised to `2026-11-19`, `make update-compatibility-date` is available as in the other apps
+- The translation scanner strips TypeScript with Vite; the unmaintained `i18next-scanner-typescript` is removed
+- CI: pull requests test the required combinations and Python 3.14 (6 jobs instead of 17); all combinations, Alliance Auth 6 and the migration check run weekly, by hand and in release pull requests
+- Ruff replaces flake8, isort, black, pyupgrade, yesqa, black-disable-checker, pygrep-hooks and the pre-commit hooks `check-ast`, `debug-statements` and `check-builtin-literals`; `.flake8` and `.isort.cfg` move to `.ruff.toml`; pylint runs on all CPU cores (`--jobs=0`)
 
 ## [5.2.2] - 2026-12-20
 
@@ -820,4 +822,5 @@ As of August 2025 zKB redis has changed their request limitations [see here](htt
 [5.2.0]: https://github.com/Geuthur/aa-killstats/compare/v5.1.1...v5.2.0 "v5.2.0"
 [5.2.1]: https://github.com/Geuthur/aa-killstats/compare/v5.2.0...v5.2.1 "v5.2.1"
 [5.2.2]: https://github.com/Geuthur/aa-killstats/compare/v5.2.1...v5.2.2 "v5.2.2"
-[in development]: https://github.com/Geuthur/aa-killstats/compare/v5.2.2...HEAD "In Development"
+[5.2.3]: https://github.com/Geuthur/aa-killstats/compare/v5.2.2...v5.2.3 "v5.2.3"
+[in development]: https://github.com/Geuthur/aa-killstats/compare/v5.2.3...HEAD "In Development"

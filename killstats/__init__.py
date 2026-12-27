@@ -1,6 +1,6 @@
 """Initialize the app"""
 
-__version__ = "5.2.2"
+__version__ = "5.2.3"
 __title__ = "Killstats"
 
 __package_name__ = "aa-killstats"

@@ -116,5 +116,7 @@
   "Hall of Fame": "Ruhmeshalle",
   "Killmail": "Killmail",
   "KILL": "KILL",
-  "{{amount}}": "{{amount}}"
+  "{{amount}}": "{{amount}}",
+  "Failed to load the data.": "Die Daten konnten nicht geladen werden.",
+  "Try again": "Erneut versuchen"
 }
